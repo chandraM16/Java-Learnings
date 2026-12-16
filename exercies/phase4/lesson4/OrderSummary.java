@@ -1,3 +1,4 @@
+
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -18,18 +19,18 @@ public class OrderSummary {
                 new Order("A6", "arjun", "Bengaluru", 12000));
 
         // (1) number of orders per customer, alphabetical
-        Map<String, Integer> ordersPerCustomer = orders.stream()
+        Map<String, Long> ordersPerCustomer = orders.stream()
                 .collect(Collectors.groupingBy(Order::customer, TreeMap::new, Collectors.counting()));
         System.out.println("orders per customer: " + ordersPerCustomer);
 
         // (2) revenue (paise) per city, alphabetical by city
         Map<String, Long> revenuePerCity = orders.stream()
-                .collect(Collectors.groupingBy(Order::city, Collectors.summingLong(Order::amountPaise)));
+                .collect(Collectors.groupingBy(Order::city, TreeMap::new, Collectors.summingLong(Order::amountPaise)));
         System.out.println("revenue per city: " + revenuePerCity);
 
         // (3) total spent (paise) per customer
         Map<String, Long> spent = orders.stream()
-                .collect(Collectors.toMap(Order::customer, Order::amountPaise));
+                .collect(Collectors.toMap(Order::customer, Order::amountPaise, Long::sum));
         System.out.println("meera spent: " + spent.get("meera") + ", zoya spent: " + spent.get("zoya"));
     }
 }

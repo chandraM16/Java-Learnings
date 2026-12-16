@@ -20,6 +20,7 @@ public class CollectorsDemo {
         Map<String, List<Order>> byHand = new HashMap<>();
         for (Order o : orders) {
             byHand.computeIfAbsent(o.customer(), k -> new java.util.ArrayList<>()).add(o);
+            
         }
 
         // 1. groupingBy: same thing, one line -> Map<K, List<T>>

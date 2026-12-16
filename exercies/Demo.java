@@ -1,58 +1,38 @@
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import static java.util.stream.Collectors.counting;
+import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.joining;
+import static java.util.stream.Collectors.partitioningBy;
+import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toMap;
 
 public class Demo {
+
     public static void main(String[] args) {
 
-        HashMap<String, Integer> map = new HashMap<>();
-        map.put("a", 1);
-        map.put("b", 2);
-        map.put("c", 3);
-        map.put("d", 4);
+        List<String> words = List.of("apple", "avocado", "banana", "blueberry", "cherry", "kiwi");
 
-        for (Map.Entry<String, Integer> e : map.entrySet()) {
-            System.out.println(e.getKey());
-            System.out.println(e.getValue());
-        }
-        
+        Map<Character, List<String>> m1 = words.stream().collect(groupingBy(w -> w.charAt(0), TreeMap::new, toList()));
+        System.out.println(m1);                                                          // (1)
 
-        Map<String, Integer> tMap = new TreeMap<>();
+        Map<Integer, Long> m2 = words.stream().collect(groupingBy(String::length, TreeMap::new, counting()));
+        System.out.println(m2);                                                          // (2)
 
-        for (String s : List.of("X", "X", "Z", "Y")) {
-            tMap.merge(s, 1, Integer::sum);
-        }
-        System.out.println(tMap);
+        System.out.println(words.stream().collect(partitioningBy(w -> w.length() > 20)));  // (3)
+        System.out.println(words.stream().collect(groupingBy(w -> w.length() > 20)));      // (4)
 
-        Map<String, List<String>> byCat = new TreeMap<>();
+        Map<Character, Integer> m5 = words.stream().collect(toMap(w -> w.charAt(0), w -> 1, Integer::sum));
+        System.out.println(m5.get('b'));                                                 // (5)
 
-        byCat.computeIfAbsent("food", k -> new ArrayList<>()).add("ko");
-        byCat.computeIfAbsent(("car"), k -> new ArrayList<>()).add("BMW");
+        System.out.println(words.stream().limit(3).collect(joining("|", "<", ">")));     // (6)
 
-        System.out.println(byCat);
+        // words.stream().collect(toMap(w -> w.charAt(0), w -> w));                         // (7)
 
+        // Map<Integer, Long> m8 = words.stream().collect(groupingBy(String::length, counting()));  // (8)
 
-        Map<String, Integer> withNull = new HashMap<>();
-        withNull.put(null, 1);
-        System.out.println(withNull);
-
+        // System.out.println(m8);
     }
-}
-
-class Customer {
-    private final String name;
-    private final int age;
-
-    public Customer(String name, int age) {
-        this.name = name;
-        this.age = age;
-    }
-
-    public Customer(String name) {
-        this(name, 0);
-    }
-
 }

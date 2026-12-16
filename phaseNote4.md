@@ -543,11 +543,73 @@ Stream.of("a").collect(toMap(s -> s, s -> (String) null));
 - `joining(", ")`, `joining("|", "<", ">")`.
 - `toList()` on the stream (16+) is shorter than `collect(Collectors.toList())`; the stream method's list is unmodifiable.
 - Generic inference errors (`inference variable D has incompatible equality constraints Integer,Long`) look scary — read the end: it lists the two types that disagree (`Integer` vs `Long`).
+- Passing `collect(groupingBy(..., TreeMap::new, ...))` straight into `System.out.println(...)` → `inference variable R has incompatible bounds` (javac can't pick between `println(String)` and `println(Object)` while inferring). Fix: assign to a typed variable first — `Map<String, Long> m = ...collect(...); System.out.println(m);`
 
 ```java
 orders.stream().map(Order::id).collect(joining(", "))               // → A1, A2, A3, A4
 Stream.of("apple", "avocado", "banana").collect(joining("|", "<", ">"))   // → <apple|avocado|banana>
 ```
+
+---
+
+## 4.5 `Optional`: correct and incorrect usage
+
+### What it is
+- `Optional<T>` = a box that holds **either one value or nothing**. As a return type it tells the caller "there may be no result", and the compiler won't let them use the value without opening the box.
+- TS comparison: `Order | undefined` with strict null checks. Java has no such check on plain references: a method returning `Order` may return `null` and javac stays silent.
+
+```java
+static Optional<Order> findOrder(String id) {
+    return orders.stream().filter(o -> o.id().equals(id)).findFirst();
+}
+findOrder("A1").map(Order::customer)   // → Optional[meera]
+findOrder("Z9")                        // → Optional.empty
+```
+
+### Creating one
+```java
+Optional.of("pen")            // → Optional[pen]       value must not be null
+Optional.ofNullable(null)     // → Optional.empty      value may be null
+Optional.empty()              // → Optional.empty
+Optional.of(nullVariable)     // ❌ NullPointerException, right here
+```
+
+### Opening the box
+| Call | When empty | Use it when |
+|---|---|---|
+| `orElse(value)` | returns `value` | the default is a ready constant (`"unknown"`, `0L`) |
+| `orElseGet(Supplier)` | runs the lambda | the default costs something or has a side effect (DB call, `new`, counter) |
+| `orElseThrow(Supplier)` | throws your exception | missing is an error here (later: 404) |
+| `ifPresent(Consumer)` / `ifPresentOrElse` | skips / runs the second lambda | you only want to *do* something |
+| `get()` | `NoSuchElementException: No value present` | avoid: same crash risk as `null` |
+
+### `orElse` evaluates its argument ALWAYS
+- It is an ordinary method call, so Java computes the argument before calling it, even when the box is full. `orElseGet` receives a lambda, which runs only if needed.
+
+```java
+findCustomer("C1").orElse(createGuest())             // ❌ C1 exists, a guest is created anyway
+findCustomer("C1").orElseGet(() -> createGuest())    // ✅ createGuest() never runs
+```
+
+### `map`, `filter`, `flatMap` on an `Optional`
+- They work like the stream versions, on 0 or 1 element. Empty stays empty, so no `if` is needed.
+- `map` when the function returns a plain value; **`flatMap` when the function itself returns an `Optional`** (otherwise you get a box inside a box).
+
+```java
+findOrder("Z9").map(Order::amountPaise).orElse(0L)               // → 0
+
+findCustomer(id).map(Customer::findEmail)                        // Optional<Optional<String>>
+findCustomer(id).map(Customer::findEmail).orElse("no email")
+// ❌ error: incompatible types: String cannot be converted to Optional<String>
+findCustomer(id).flatMap(Customer::findEmail).orElse("no email") // ✅ String
+```
+
+### Where (not) to use it
+- ✅ **Return type** of a method that may find nothing.
+- ❌ Fields and method parameters: adds a wrapper, and the `Optional` itself could still be `null`. Use a nullable field with an `Optional`-returning method, or an overload.
+- ❌ `Optional<List<T>>`: return an empty list instead.
+- ❌ Returning `null` from a method whose type is `Optional`.
+- ❌ `if (o.isPresent()) { o.get() }`: this is a null check with extra steps. Use `map`/`orElse`/`ifPresent`.
 
 ---
 

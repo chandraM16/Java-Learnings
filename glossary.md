@@ -231,3 +231,6 @@ Alphabetical. One or two lines each. Added as terms are introduced.
 - **`ordinal()`** — an enum constant's 0-based position in its declaration. An enum's natural order (`compareTo`) follows it, not the name.
 - **`StringJoiner`** — `java.util` helper that joins strings with a separator (and optional prefix/suffix) without a trailing separator.
 - **ECJ (Eclipse Compiler for Java)** — the compiler used by Eclipse and the VS Code/Cursor Java extension. Unlike `javac`, it emits `.class` files for code with errors; running them throws `java.lang.Error: Unresolved compilation problems`.
+- **`Optional<T>`** — a box holding one value or nothing; as a return type it says "there may be no result" and forces the caller to handle that case.
+- **`orElse` vs `orElseGet`** — both supply a default. `orElse(x)` always computes `x`; `orElseGet(() -> x)` computes it only when the `Optional` is empty.
+- **`NoSuchElementException`** — unchecked exception thrown by `Optional.get()` / no-arg `orElseThrow()` on an empty `Optional` (`No value present`).
