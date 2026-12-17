@@ -613,6 +613,71 @@ findCustomer(id).flatMap(Customer::findEmail).orElse("no email") // ✅ String
 
 ---
 
+## 4.6 Records
+
+### What it is
+- A record = a class whose only job is to **carry data that does not change**. You list the fields (called *components*) once; javac writes the rest: `private final` fields, a constructor, accessors, `equals`, `hashCode`, `toString`.
+- TS comparison: `type Money = Readonly<{ currency: string; paise: number }>`, but a real class at run time, and compared **by value**: JS `===` on two equal objects is `false`, record `equals` is `true`.
+
+```java
+record Money(String currency, long paise) {}
+
+Money a = new Money("INR", 500);
+Money b = new Money("INR", 500);
+a                  // → Money[currency=INR, paise=500]
+a.paise()          // → 500       accessor has the field's name
+a.getPaise()       // ❌ cannot find symbol
+a.equals(b)        // → true      compares all components
+a == b             // → false     still two objects
+a.paise = 900;     // ❌ cannot assign a value to final variable paise
+```
+- `equals` uses each component's own `equals`: a `BigDecimal` component makes `2.0` and `2.00` different; arrays compare by reference.
+
+### Compact constructor: validate and normalize
+- No parameter list. It runs **before** the fields are assigned; after the block Java does `this.x = x` for every component. So you change the *parameter*, never `this.x`.
+
+```java
+record Product(String name, long pricePaise) {
+    Product {
+        if (pricePaise < 0) throw new IllegalArgumentException("price must not be negative: " + pricePaise);
+        name = name.trim();          // ✅ parameter
+        // this.name = name.trim();  // ❌ cannot assign a value to final variable name
+    }
+}
+new Product("  pen ", 1000)   // → Product[name=pen, pricePaise=1000]
+new Product("pen", -1)        // → IllegalArgumentException
+```
+
+### Methods, and "changing" a record
+- Records can have instance methods, `static` methods and implement interfaces. They cannot have extra instance fields, cannot extend a class, and are `final`.
+- No setters. A `withX` method returns a **new** record, like `BigDecimal.add`. JS: `{ ...pen, pricePaise: 800 }`.
+
+```java
+Product withPrice(long newPrice) { return new Product(name, newPrice); }
+
+pen.withPrice(800);         // ❌ result thrown away, pen still costs 1000
+pen = pen.withPrice(800);   // ✅
+```
+
+### Immutability is shallow
+- `final` locks the reference, not the object behind it. A `List` component can still be changed from outside, unless you copy it.
+
+```java
+record LeakyCart(String id, List<String> items) {}
+record SafeCart(String id, List<String> items) { SafeCart { items = List.copyOf(items); } }
+
+items.add("book");     // the caller's list, after both carts were created
+leaky                  // → LeakyCart[id=C1, items=[pen, book]]   ❌
+safe                   // → SafeCart[id=C1, items=[pen]]          ✅
+```
+
+### When (not) to use it
+- ✅ Request/response DTOs, report rows (`CategoryStat`), map keys, returning several values from a method.
+- ❌ Objects that change over time, or whose identity is an `id` (two expenses with equal data are still two expenses).
+- ❌ JPA entities (Phase 14): JPA needs a no-arg constructor and mutable fields.
+
+---
+
 ## Project 1 (Ledger CLI) — M1 learnings (2026-11-10 → 11)
 
 ### Layers: who does what

@@ -234,3 +234,7 @@ Alphabetical. One or two lines each. Added as terms are introduced.
 - **`Optional<T>`** — a box holding one value or nothing; as a return type it says "there may be no result" and forces the caller to handle that case.
 - **`orElse` vs `orElseGet`** — both supply a default. `orElse(x)` always computes `x`; `orElseGet(() -> x)` computes it only when the `Optional` is empty.
 - **`NoSuchElementException`** — unchecked exception thrown by `Optional.get()` / no-arg `orElseThrow()` on an empty `Optional` (`No value present`).
+- **Record** — a class that only carries unchanging data: `record Money(String currency, long paise) {}`. javac generates the final fields, constructor, accessors, `equals`, `hashCode` and `toString`.
+- **Record component** — one entry in a record's header; becomes a `private final` field plus an accessor of the same name (`paise()`, not `getPaise()`).
+- **Compact constructor** — a record constructor without a parameter list, for validating or normalizing. It changes the parameters; Java assigns the fields afterwards.
+- **Shallow immutability** — the fields can't be reassigned, but an object they point to (e.g. a `List`) can still change. Fix: `List.copyOf` in the constructor.
