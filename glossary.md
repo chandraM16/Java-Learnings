@@ -238,3 +238,8 @@ Alphabetical. One or two lines each. Added as terms are introduced.
 - **Record component** — one entry in a record's header; becomes a `private final` field plus an accessor of the same name (`paise()`, not `getPaise()`).
 - **Compact constructor** — a record constructor without a parameter list, for validating or normalizing. It changes the parameters; Java assigns the fields afterwards.
 - **Shallow immutability** — the fields can't be reassigned, but an object they point to (e.g. a `List`) can still change. Fix: `List.copyOf` in the constructor.
+- **Sealed type** — an interface or class that lists (`permits`) the only types allowed to implement/extend it, so the compiler can check that a `switch` handles them all.
+- **Record pattern** — matching a record and taking its components out in one step, by position: `case Card(String last4, _)`.
+- **Guard (`when`)** — an extra condition on a `case`: `case Card c when c.paise() > 100_000`.
+- **Dominated case label** — compile error: an earlier, more general `case` already catches everything this one would. Put the specific case first.
+- **Unnamed variable (`_`)** — marks a variable or pattern part you don't use (Java 22+).

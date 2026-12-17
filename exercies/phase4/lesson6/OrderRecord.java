@@ -1,3 +1,4 @@
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -13,10 +14,10 @@ public class OrderRecord {
 
         Order {
             // (1) customer names arrive with extra spaces: store them trimmed
-            this.customer = customer.trim();
+            customer = customer.trim();
 
             // (2) later changes to the caller's list must not change this order
-            items = items;
+            items = List.copyOf(items);
         }
 
         Order withStatus(String newStatus) {
@@ -27,6 +28,7 @@ public class OrderRecord {
     // Only edit the lines under (1), (2), (3). Everything else is off-limits.
     public static void main(String[] args) {
         List<String> cart = new ArrayList<>(List.of("pen", "book"));
+
         Order first = new Order("A1", "  meera ", "NEW", cart);
 
         cart.clear();               // the cart is reused for the next customer
@@ -34,7 +36,7 @@ public class OrderRecord {
         Order second = new Order("A2", "zoya", "NEW", cart);
 
         // (3) the first order has been paid
-        first.withStatus("PAID");
+        first = first.withStatus("PAID");
 
         System.out.println(first);
         System.out.println(second);

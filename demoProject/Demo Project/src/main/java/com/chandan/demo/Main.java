@@ -1,34 +1,47 @@
 package com.chandan.demo;
 
-import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
+import java.util.*;
 import java.util.function.*;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class Main {
-    record Money(String currency, Long amount) {
+    record Point(int x, int y) {
     }
 
-    record Product(String name, long amountPaise){
-        Product{
-            if(amountPaise < 0){
-                throw new IllegalArgumentException("Amount can't be less than zero");
+    record Price(long paise) {
+        Price {
+            if (paise < 0) {
+                throw new IllegalArgumentException("Negative paise");
             }
-            name = name.trim();
         }
     }
 
+    record Cart(String id, List<String> items) {
+    }
+
     static void main() {
+        Point p = new Point(1, 2);
+        Point q = new Point(1, 2);
+        IO.println(p);
+        IO.println(p.equals(q)); // true
+        IO.println(p == q); // false
+
+        Set<Point> set = new HashSet<>();
+        set.add(p);
+        set.add(q);
+        IO.println(set.size());
 
 
-        Money m1 = new Money("INR", 10000L);
-        Money m2 = new Money("INR", 10000L);
+        List<String> list = new ArrayList<>(List.of("Pen"));
+        Cart c = new Cart("C1", list);
+        list.add("Book");
+        IO.println(c);
 
-        IO.println(m1);
-
+        p.getX();
+//        p.x = 5;
+//        new Price((-5));
     }
 
 }

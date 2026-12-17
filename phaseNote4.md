@@ -678,6 +678,76 @@ safe                   // → SafeCart[id=C1, items=[pen]]          ✅
 
 ---
 
+## 4.7 Sealed types & pattern matching
+
+### Sealed interface: a closed list of implementers
+- `sealed ... permits A, B, C` means **only these types may implement it**. A normal interface can be implemented by anyone, so the compiler never knows the full list.
+- Every permitted type must be `final`, `sealed` or `non-sealed`. Records are already `final`, so sealed + records fit together.
+- TS comparison: a discriminated union, `type Payment = Card | Upi | Cash`. In Java the class itself is the tag; no `kind: "card"` field needed.
+
+```java
+sealed interface Payment permits Card, Upi, Cash {}
+record Card(String last4, long paise) implements Payment {}
+record Upi(String vpa, long paise) implements Payment {}
+record Cash(long paise) implements Payment {}
+
+record Cheque(long paise) implements Payment {}
+// ❌ class is not allowed to extend sealed class: Payment (as it is not listed in its 'permits' clause)
+```
+
+### Switch on the type, without `default`
+- `case Card c` = "is it a `Card`? then call it `c`". Check and cast in one step.
+- Because the list is closed, the compiler can check that every type is handled. **Leave `default` out**, so a new type breaks the build at every switch that must handle it.
+
+```java
+static int refundDays(Payment p) {
+    return switch (p) {
+        case Card _ -> 5;
+        case Upi _ -> 1;
+        case Cash _ -> 0;
+    };
+}
+// Cash case missing → error: the switch expression does not cover all possible input values
+// default -> 1      → ❌ compiles, Cash silently gets 1 day
+```
+
+### Record patterns, `when`, `_`
+- Record pattern: takes the components out directly, like JS destructuring (`const { last4 } = card`), but by **position**, not by name.
+- `when` adds a condition (a *guard*). `_` marks a part you don't need (Java 22+).
+- Cases are tried top to bottom: the **specific case goes first**.
+
+```java
+return switch (p) {
+    case Card(_, long paise) when paise > 100_000 -> paise * 3 / 100;   // ✅ specific first
+    case Card(_, long paise) -> paise * 2 / 100;
+    case Upi _ -> 0;
+    case Cash _ -> 0;
+};
+// the two Card lines swapped → error: this case label is dominated by a preceding case label
+```
+- A guarded case never counts as full coverage: you still need the plain `case Card`.
+
+### `instanceof` patterns
+```java
+if (o instanceof String s && s.length() > 3) { s.toUpperCase(); }   // ✅ s exists after the check passed
+if (o instanceof String s || s.length() > 3) { }                    // ❌ with || the check may have failed, s doesn't exist
+if (o instanceof Card(String last4, _)) { }                         // record pattern works here too
+```
+
+### `null`
+- `switch` on `null` throws `NullPointerException`, unless there is a `case null`. `null instanceof X` is simply `false`.
+
+### Sealed vs enum vs normal interface
+| Use | When |
+|---|---|
+| enum | fixed set of **constants**, all with the same shape (`NEW`, `PAID`) |
+| sealed + records | fixed set of **types**, each with different data (card has `last4`, UPI has `vpa`) |
+| normal interface + overriding | others should be able to add new types (plugins, test fakes) |
+
+- Sealed + switch: easy to add a new *operation* (one new method). Interface + overriding: easy to add a new *type* (one new class).
+
+---
+
 ## Project 1 (Ledger CLI) — M1 learnings (2026-11-10 → 11)
 
 ### Layers: who does what
