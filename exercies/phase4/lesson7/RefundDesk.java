@@ -21,14 +21,15 @@ public class RefundDesk {
         return switch (p) {
             case Card(String last4, _) -> "card " + last4;
             case Upi(String vpa, _) -> "upi " + vpa;
+            case Cash _ -> "cash";
         };
     }
 
     // (2) cards: 3% above 100000 paise, otherwise 2%. Everything else is free.
     static long feePaise(Payment p) {
         return switch (p) {
-            case Card c -> c.paise() * 2 / 100;
             case Card c when c.paise() > 100_000 -> c.paise() * 3 / 100;
+            case Card c -> c.paise() * 2 / 100;
             case Upi _ -> 0;
             case Cash _ -> 0;
         };
@@ -39,7 +40,8 @@ public class RefundDesk {
     static int refundDays(Payment p) {
         return switch (p) {
             case Card _ -> 5;
-            default -> 1;
+            case Upi _ -> 1;
+            case Cash _ -> 0;
         };
     }
 

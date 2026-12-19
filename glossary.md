@@ -243,3 +243,6 @@ Alphabetical. One or two lines each. Added as terms are introduced.
 - **Guard (`when`)** — an extra condition on a `case`: `case Card c when c.paise() > 100_000`.
 - **Dominated case label** — compile error: an earlier, more general `case` already catches everything this one would. Put the specific case first.
 - **Unnamed variable (`_`)** — marks a variable or pattern part you don't use (Java 22+).
+- **`yield`** — gives the value of a `{ }` block inside a switch expression. `return` is not allowed there.
+- **Sequenced collection** — a collection with a defined order (`List`, `LinkedHashMap`, `LinkedHashSet`, …) that offers first/last access and `reversed()` (Java 21+).
+- **View** — an object that shows another collection's data without copying it, e.g. `list.reversed()`; later changes to the original are visible through it.

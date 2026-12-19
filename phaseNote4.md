@@ -748,6 +748,74 @@ if (o instanceof Card(String last4, _)) { }                         // record pa
 
 ---
 
+## 4.8 Switch expressions, text blocks, other modern features
+
+### Switch statement vs switch expression
+- Both can use arrows. A **statement** *does* something; a missing enum/int/String case is silently skipped. An **expression** *produces a value*, so every case must be covered.
+- Prefer the expression when all you want is a value. Basics (arrows, multiple labels, `case null`): see `phaseNote1.md` "switch".
+
+```java
+String step = "?";
+switch (status) {                       // ❌ statement: SHIPPED forgotten, compiles, step stays "?"
+    case NEW -> step = "pack it";
+    case PACKED -> step = "ship it";
+}
+
+String step = switch (status) {         // ✅ expression: a forgotten case is a compile error
+    case NEW -> "pack it";
+    case PACKED -> "ship it";
+    case SHIPPED -> "track it";
+};
+```
+
+### `yield`: the value of a `{ }` block
+- `yield` gives the value to the switch; `return` would leave the whole method, so it is not allowed inside a switch expression. An arm may also `throw`.
+
+```java
+case "plus", "vip" -> { int normal = 7; yield normal - 5; }    // ✅
+case "plus", "vip" -> { int normal = 7; return normal - 5; }   // ❌ attempt to return out of a switch expression
+default -> throw new IllegalArgumentException("unknown plan: " + plan);
+```
+
+### Text blocks
+- `"""`, then a **new line**, then the text. JS template literals without `${}`: use `.formatted(...)`.
+- The common indentation is removed. The line **furthest to the left wins, and the closing `"""` counts too**.
+- Closing `"""` on its own line → the text ends with `\n`. On the last text line → it doesn't.
+- `\` at the end of a line = don't break the line here.
+
+```java
+String json = """
+        {
+          "id": "%s"
+        }
+        """.formatted("A1");     // → {⏎  "id": "A1"⏎}⏎     quotes need no escaping
+
+String mail = """
+        Hi %s,
+    """;                         // ❌ closing """ 4 further left → every line starts with 4 spaces
+
+String sql = """
+        SELECT id \
+        FROM orders""";          // → SELECT id FROM orders
+```
+- ❌ Never put user input into SQL with `.formatted`: SQL injection. Use `?` parameters (Phase 14).
+
+### First, last, reversed (Java 21)
+```java
+List<String> ids = List.of("A1", "A2", "A3");
+ids.getFirst()   // → A1       was ids.get(0)
+ids.getLast()    // → A3       was ids.get(ids.size() - 1)
+ids.reversed()   // → [A3, A2, A1]    a reversed VIEW; ids itself is unchanged (JS reverse() changes the array)
+new ArrayList<String>().getFirst()   // → NoSuchElementException
+```
+- Also on `LinkedHashMap` (`firstEntry()`, `lastEntry()`, `reversed()`) and `LinkedHashSet`. Not on `HashMap`/`HashSet`: they have no order.
+
+### Good to recognise
+- `Gatherers` (Java 24): custom middle steps for streams, e.g. batches: `Stream.of(1,2,3,4,5).gather(Gatherers.windowFixed(2)).toList()` → `[[1, 2], [3, 4], [5]]`.
+- `import module java.base;` (Java 25): imports all common JDK packages in one line. Fine for small scripts.
+
+---
+
 ## Project 1 (Ledger CLI) — M1 learnings (2026-11-10 → 11)
 
 ### Layers: who does what

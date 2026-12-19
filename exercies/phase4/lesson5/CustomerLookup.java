@@ -1,9 +1,11 @@
+
 import java.util.List;
 import java.util.Optional;
 
 public class CustomerLookup {
 
     record Customer(String id, String name, String email) {
+
         // email can be null in the data, so this method says so in its return type
         Optional<String> findEmail() {
             return Optional.ofNullable(email);
@@ -30,13 +32,13 @@ public class CustomerLookup {
         for (String id : List.of("C1", "C2", "C9")) {
 
             // (1) email of this customer, or "no email"
-            String email = findCustomer(id).map(Customer::findEmail).orElse("no email");
+            String email = findCustomer(id).flatMap(Customer::findEmail).orElse("no email");
 
             // (2) name of this customer, or "unknown"
-            String name = findCustomer(id).get().name();
+            String name = findCustomer(id).map(Customer::name).orElse("unknown");
 
             // (3) the customer, or a new guest if there is none
-            Customer customer = findCustomer(id).orElse(createGuest());
+            Customer customer = findCustomer(id).orElseGet(() -> createGuest());
 
             System.out.println(id + ": " + name + ", " + email + ", using " + customer.id());
         }
