@@ -58,52 +58,57 @@ List<Sale> sales = List.of(
 ```
 
 ```java
-// A1
+// A1 -> [S2, S3, S4]
 System.out.println(sales.stream().filter(s -> s.paise() > 1000).map(Sale::id).toList());
 
-// A2
+// A2 -> built
 sales.stream().peek(s -> System.out.println("see " + s.id()));
 System.out.println("built");
 
-// A3
+// A3 -> check S1
+      // check S2
+      // true
 System.out.println(sales.stream().anyMatch(s -> {
     System.out.println("check " + s.id());
     return s.paise() > 1000;
 }));
 
-// A4
+// A4 -> {delhi=1, goa=1, pune=2}
 Map<String, Long> perCity = sales.stream().collect(groupingBy(Sale::city, TreeMap::new, counting()));
 System.out.println(perCity);
 
-// A5
+// A5 -> {false=4, true=0}
 System.out.println(sales.stream().collect(partitioningBy(s -> s.paise() > 9000, counting())));
 
-// A6
+// A6 -> error (no merge function)
 Map<String, String> byCity = sales.stream().collect(toMap(Sale::city, Sale::id));
 System.out.println(byCity);
 
-// A7
+// A7 -> make run
+      // x
 System.out.println(Optional.of("x").orElse(make()));
 
-// A8
+// A8 -> -1
 System.out.println(Optional.<String>empty().map(String::length).orElse(-1));
 
-// A9
+// A9 -> true false
 Sale p = new Sale("S9", "goa", 10);
 Sale q = new Sale("S9", "goa", 10);
 System.out.println(p.equals(q) + " " + (p == q));
 
-// A10
+// A10 -> [a, b] [a]
 List<String> list = new ArrayList<>(List.of("a"));
 Cart cart = new Cart(list);
 Box box = new Box(list);
 list.add("b");
 System.out.println(cart.items() + " " + box.items());
 
-// A11
+// A11 -> photo 500
 System.out.println(show(new Photo(500)));
 
-// A12
+// A12 -> [x
+        //  7
+        //]
 String t = """
         x
           %d
