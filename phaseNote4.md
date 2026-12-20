@@ -958,6 +958,48 @@ public enum Category {
 
 ---
 
+## Project 1 (Ledger CLI) — M3 learnings (2026-12-20)
+
+### Refactor = same behaviour, different code
+- The empty `diff` proves the output did not change. It does **not** prove the code is clean: an old loop whose result nobody uses still passes the diff. Read the method once more and delete what is no longer used; Git keeps the old version.
+
+### Loop + `merge` → `toMap` with a merge function
+```java
+// M2: new TreeMap<>() + for loop + totals.merge(YearMonth.from(date), amount, BigDecimal::add)
+return expenseMap.values().stream()
+        .collect(Collectors.toMap(
+                e -> YearMonth.from(e.getDate()),   // key
+                Expense::getAmount,                 // value
+                BigDecimal::add,                    // same key again → add
+                TreeMap::new));                     // which map to build
+```
+- Forget `BigDecimal::add` → `IllegalStateException: Duplicate key` at run time. Forget `TreeMap::new` → silent bug: months in the wrong order.
+
+### Loop + `computeIfAbsent` → `groupingBy`, then one object per group
+```java
+return expenseMap.values().stream()
+        .collect(Collectors.groupingBy(Expense::getCategory))      // Map<Category, List<Expense>>
+        .entrySet().stream()
+        .map(entry -> toStat(entry.getKey(), entry.getValue()))
+        .sorted(BY_COUNT_DESC_THEN_NAME)
+        .toList();
+
+BigDecimal total = expenses.stream().map(Expense::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
+```
+- `reduce(start, combine)`: the start value comes first (JS `reduce` takes it last).
+
+### `null` check → `Optional` in the signature
+```java
+// Ledger
+public Optional<BigDecimal> budgetFor(Category category) {
+    return Optional.ofNullable(MONTHLY_BUDGETS.get(category));   // OTHER has no budget → Optional.empty
+}
+// Cli
+ledger.budgetFor(category).ifPresent(budget -> printBudgetLine(category, spent, budget));
+```
+
+---
+
 ## Mistakes I keep making (check these first)
 
 ```java

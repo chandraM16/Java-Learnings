@@ -3,10 +3,16 @@ package com.chandan.ledger;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.util.*;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 public class Ledger {
+
     private final Map<Long, Expense> expenseMap = new HashMap<>();
     private long nextId = 1;
     private static final Map<Category, BigDecimal> MONTHLY_BUDGETS = Map.copyOf(buildBudgets());
@@ -23,9 +29,11 @@ public class Ledger {
     }
 
     public List<Expense> listSorted() {
-        List<Expense> expenseList = new ArrayList<>(expenseMap.values());
-        expenseList.sort(BY_DATE_THEN_ID);
-        return expenseList;
+        // List<Expense> expenseList = new ArrayList<>(expenseMap.values());
+        // expenseList.sort(BY_DATE_THEN_ID);
+        // return expenseList;
+        return expenseMap.values().stream().sorted(BY_DATE_THEN_ID).toList();
+
     }
 
     public boolean delete(long id) {
@@ -82,6 +90,10 @@ public class Ledger {
         return MONTHLY_BUDGETS;
     }
 
+    public Optional<BigDecimal> budgetFor(Category category) {
+        return Optional.ofNullable(MONTHLY_BUDGETS.get(category));      // MONTHLY_BUDGETS.get(category) null ho sakta hai: of ya ofNullable?
+    }
+
     public Map<Category, BigDecimal> spentInMonth(YearMonth yearMonth) {
 //        Map<Category, BigDecimal> categoryTotolMap = new HashMap<>();
 //
@@ -89,7 +101,7 @@ public class Ledger {
 //            if (YearMonth.from(e.getDate()).equals(yearMonth)) {
 //                //same month;
 //                categoryTotolMap.put(e.getCategory(), categoryTotolMap.getOrDefault(e.getCategory(), BigDecimal.ZERO).add(e.getAmount()));
-////                categoryTotolMap.merge(e.getCategory(), e.getAmount(), BigDecimal::add);
+        ////                categoryTotolMap.merge(e.getCategory(), e.getAmount(), BigDecimal::add);
 //            }
 //        }
         return expenseMap.values().stream().filter(e -> YearMonth.from(e.getDate()).equals(yearMonth)).collect(Collectors.toMap(Expense::getCategory, Expense::getAmount, BigDecimal::add));

@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 public class Cli {
+
     private final Ledger ledger;
 
     public Cli(Ledger ledger) {
@@ -47,7 +48,8 @@ public class Cli {
                 printHelp();
                 yield true;
             }
-            case "quit" -> false;
+            case "quit" ->
+                false;
 
             case "add" -> {
                 addExpense(args);
@@ -173,6 +175,15 @@ public class Cli {
 
     }
 
+    private void printBudgetLine(Category category, BigDecimal spent, BigDecimal budget) {
+        String line = String.format("%-8s %10s / %10s", category, spent, budget);
+        if (spent.compareTo(budget) > 0) {
+            BigDecimal overSpent = spent.subtract(budget);
+            line += "  OVER by " + overSpent;
+        }
+        IO.println(line);
+    }
+
     private void printBudget(String args) {
         if (args.isBlank() || args.contains(" ")) {
             IO.println("Error: usage: budget <yyyy-mm>");
@@ -191,21 +202,22 @@ public class Cli {
         Map<Category, BigDecimal> monthlySpent = ledger.spentInMonth(yearMonth);
         Map<Category, BigDecimal> monthlyBudget = ledger.budgets();
 
+        // for (Category category : Category.values()) {
+        //     BigDecimal spent = monthlySpent.getOrDefault(category, BigDecimal.ZERO.setScale(2));
+        //     BigDecimal budget = monthlyBudget.get(category);
+        //     if (budget == null) {
+        //         continue; // OTHER Category
+        //     }
+        //     String line = String.format("%-8s %10s / %10s", category, spent, budget);
+        //     if (spent.compareTo(budget) > 0) {
+        //         BigDecimal overSpent = spent.subtract(budget);
+        //         line += "  OVER by " + overSpent;
+        //     }
+        //     IO.println(line);
+        // }
         for (Category category : Category.values()) {
             BigDecimal spent = monthlySpent.getOrDefault(category, BigDecimal.ZERO.setScale(2));
-            BigDecimal budget = monthlyBudget.get(category);
-
-            if (budget == null) {
-                continue; // OTHER Category
-            }
-
-            String line = String.format("%-8s %10s / %10s", category, spent, budget);
-
-            if (spent.compareTo(budget) > 0) {
-                BigDecimal overSpent = spent.subtract(budget);
-                line += "  OVER by " + overSpent;
-            }
-            IO.println(line);
+            ledger.budgetFor(category).ifPresent(budget -> printBudgetLine(category, spent, budget));   // budget hai, tabhi print
         }
     }
 
