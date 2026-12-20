@@ -12,7 +12,7 @@ public class Ledger {
 
     private static final Comparator<Expense> BY_DATE_THEN_ID = Comparator.comparing(Expense::getDate).thenComparingLong(Expense::getId);
 
-    private static final Comparator<CategoryStat> BY_COUNT_DESC_THEN_NAME = Comparator.comparingInt(CategoryStat::getCount).reversed().thenComparing((s) -> s.getCategory().name());
+    private static final Comparator<CategoryStat> BY_COUNT_DESC_THEN_NAME = Comparator.comparingInt(CategoryStat::count).reversed().thenComparing((s) -> s.category().name());
 
     public Expense add(LocalDate date, BigDecimal amount, Category category, String description) {
         Expense expense = new Expense(nextId, date, amount, category, description);

@@ -155,7 +155,7 @@ public class Cli {
             return;
         }
         for (CategoryStat categoryStat : categoryStatSummary) {
-            IO.println(String.format("%-8s %3d %10s", categoryStat.getCategory(), categoryStat.getCount(), categoryStat.getTotal()));
+            IO.println(String.format("%-8s %3d %10s", categoryStat.category(), categoryStat.count(), categoryStat.total()));
         }
     }
 

@@ -223,3 +223,32 @@ YearMonth.parse("2026-11")                     // → 2026-11
 YearMonth.parse("2026-13")                     // → DateTimeParseException
 // YearMonth is Comparable → works as a TreeMap key, sorted chronologically
 ```
+
+---
+
+## M3 — refactor to modern Java
+
+No new commands and no output changes. The same program, written with records, streams, collectors and `Optional`. A change that keeps the behaviour the same is a **refactor**; the two diffs prove that it is one.
+
+### Steps
+
+1. `CategoryStat` class → record; fix its callers.
+2. `totalsByMonth` and `spentInMonth` loops → stream + `toMap` with a merge function.
+3. `summary` → `groupingBy`, then one `CategoryStat` per group, then sort.
+4. Small ones: `listSorted`, `Category.allNames`, and `Optional` for "this category has no budget".
+
+### Done = both diffs empty (check after EVERY step)
+
+```bash
+(cd projects/ledger-cli && mvn -q clean compile && for m in m1 m2; do echo "== $m"; java -cp target/classes com.chandan.ledger.Main < test-data/sample-$m.txt | diff - test-data/expected-$m.txt; done)
+```
+Run it from the workspace root. Only `== m1` and `== m2` printed means both pass.
+
+### Requirements checklist (graded in review)
+
+- [ ] `CategoryStat` is a record; no getters written by hand.
+- [ ] `months` is still chronological: the collector is told which map to build.
+- [ ] No side effects inside a stream (no `forEach` that fills an outside map or list).
+- [ ] Money still starts from `BigDecimal.ZERO` and is added with `BigDecimal::add`; no `double`.
+- [ ] No `null` check for a missing budget in `Cli`.
+- [ ] Design question: should `Expense` become a record too? Answer in 1–2 lines (hint: look at its `equals`).
