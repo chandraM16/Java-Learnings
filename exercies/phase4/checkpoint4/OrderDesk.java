@@ -1,10 +1,10 @@
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
-
 import static java.util.stream.Collectors.counting;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toMap;
@@ -14,17 +14,22 @@ import static java.util.stream.Collectors.toMap;
 // Do not change main. The target output is in assessments/checkpoint-4.md.
 public class OrderDesk {
 
-    sealed interface Payment permits Card, Upi, Cash {}
+    sealed interface Payment permits Card, Upi, Cash {
+    }
 
     record Card(String last4, long paise) implements Payment {}
+
     record Upi(String vpa, long paise) implements Payment {}
+
     record Cash(long paise) implements Payment {}
 
     // Customer names are stored without spaces around them.
     // Later changes to the caller's list must not change the order.
     record Order(String id, String customer, List<String> items, Payment payment) {
+
         Order {
-            customer.trim();
+            customer = customer.trim(); // runtime error because customer is not get get assigned to a new value
+            items = List.copyOf(items); // runtime error because items is not get get assigned to a new value
         }
     }
 
@@ -38,41 +43,47 @@ public class OrderDesk {
     // The amount of any payment. A payment type added later must give a compile error here.
     static long amount(Payment p) {
         return switch (p) {
-            case Card(_, long paise) -> paise;
-            case Upi(_, long paise) -> paise;
-            default -> 0;
+            case Card(_, long paise) ->
+                paise;
+            case Upi(_, long paise) ->
+                paise;
+            case Cash(long paise) ->
+                paise; // runtime error because Cash payment type is not handled, adn we were using default case so it end up giving 0 for other payment types
         };
     }
 
     // Cards above 100000 paise: 3%. Other cards: 2%. Everything else: 0.
     static long fee(Payment p) {
         return switch (p) {
-            case Card c -> c.paise() * 2 / 100;
-            case Card c when c.paise() > 100_000 -> c.paise() * 3 / 100;
-            case Upi _, Cash _ -> 0;
+            case Card c when c.paise() > 100_000 ->
+                c.paise() * 3 / 100; // error because = case is placed at wrong position
+            case Card c ->
+                c.paise() * 2 / 100;
+            case Upi _, Cash _ ->
+                0;
         };
     }
 
     // Total amount per customer, customers in alphabetical order.
     static Map<String, Long> totalByCustomer(List<Order> orders) {
         return new TreeMap<>(orders.stream()
-                .collect(toMap(Order::customer, o -> amount(o.payment()))));
+                .collect(toMap(Order::customer, o -> amount(o.payment()), Long::sum))); // error because merger function is not provided
     }
 
     // How many orders each customer has, customers in alphabetical order.
-    static Map<String, Integer> ordersPerCustomer(List<Order> orders) {
-        return orders.stream().collect(groupingBy(Order::customer, TreeMap::new, counting()));
+    static Map<String, Long> ordersPerCustomer(List<Order> orders) {
+        return orders.stream().collect(groupingBy(Order::customer, TreeMap::new, counting())); // error because counting() returns a Long  and we are using Integer
     }
 
     // Every item name once, in alphabetical order.
     static List<String> uniqueItems(List<Order> orders) {
-        return orders.stream().map(Order::items).distinct().sorted().toList();
+        return orders.stream().flatMap(o -> o.items().stream()).distinct().sorted().toList(); // error because map() returns a List<List<String>> and we are using List<String>
     }
 
     // Ids of the n biggest orders, biggest first.
     static List<String> topOrders(List<Order> orders, int n) {
         return orders.stream()
-                .sorted(Comparator.comparingLong(o -> amount(o.payment())))
+                .sorted(Comparator.comparingLong((Order order) -> amount(order.payment())).reversed()) // error because we are not using the order parameter
                 .limit(n)
                 .map(Order::id)
                 .toList();
@@ -84,12 +95,12 @@ public class OrderDesk {
 
     // The customer of this order, or "unknown" if there is no such order.
     static String customerOf(List<Order> orders, String id) {
-        return findOrder(orders, id).get().customer();
+        return findOrder(orders, id).map(Order::customer).orElse("unknown");
     }
 
     // The order id if the order exists. Otherwise a new support ticket.
     static String orderOrTicket(List<Order> orders, String id) {
-        return findOrder(orders, id).map(Order::id).orElse(newTicket());
+        return findOrder(orders, id).map(Order::id).orElseGet(() -> newTicket());
     }
 
     public static void main(String[] args) {

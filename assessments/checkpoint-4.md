@@ -128,37 +128,37 @@ enum Status { NEW, PAID, SENT }
 
 ```java
 // B1
-int min = 100;
-min = 200;
-Predicate<Sale> b1 = s -> s.paise() > min;
+int min = 100; -> ok
+min = 200; -> ok
+Predicate<Sale> b1 = s -> s.paise() > min; -> reject
 
 // B2
-Supplier<List<String>> b2 = ArrayList::new;
+Supplier<List<String>> b2 = ArrayList::new; -> ok
 
 // B3
-Map<String, Integer> b3 = sales.stream().collect(groupingBy(Sale::city, counting()));
+Map<String, Integer> b3 = sales.stream().collect(groupingBy(Sale::city, counting())); -> reject
 
 // B4
-sales.getFirst().paise = 900;
+sales.getFirst().paise = 900; -> reject
 
 // B5
-String b5 = Optional.of("a").map(v -> Optional.of(v + "b")).orElse("c");
+String b5 = Optional.of("a").map(v -> Optional.of(v + "b")).orElse("c"); -> reject
 
 // B6
-Msg m = new Text("hi");
-int b6 = switch (m) {
+Msg m = new Text("hi"); -> ok
+int b6 = switch (m) { 
     case Text v -> 1;
-};
+}; -> Rejct
 
 // B7
-Status st = Status.SENT;
+Status st = Status.SENT; -> ok
 switch (st) {
     case NEW -> System.out.println("new");
     case PAID -> System.out.println("paid");
-}
+} -> ok
 
 // B8
-Comparator<Sale> b8 = Comparator.comparingLong(Sale::paise).reversed();
+Comparator<Sale> b8 = Comparator.comparingLong(Sale::paise).reversed(); -> ok
 ```
 
 ---
