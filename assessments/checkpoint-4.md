@@ -204,19 +204,21 @@ Dhyan do:
 
 Choices: `enum`, `record`, sealed interface + records, normal class, `Optional<T>`, khaali `List`. Har ek **ek hi baar** use hoga. Saath mein ek line ki wajah.
 
-| # | Scenario |
-|---|---|
-| D1 | Ticket ki priority: LOW, MEDIUM, HIGH. Kisi ke paas extra data nahi. |
-| D2 | API ka error response: `code` aur `message`. Banne ke baad kabhi nahi badalta. |
-| D3 | Notification: email ka `address`, SMS ka `phone`, push ka `deviceToken`. Naya type aaye to compiler bataye ki kahan handle karna hai. |
-| D4 | `findUserByEmail(email)`: shayad user mile hi na. |
-| D5 | `ordersOf(customer)`: is customer ka ek bhi order nahi hai. Kya return karoge? |
-| D6 | User account: email aur password badal sakte hain, pehchaan `id` se hai. |
+| #                                                                        | Scenario                                                                                                                              |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| D1 `enum` Kisi ke paas extra data nahi hai toh enum hai sahi hai         | Ticket ki priority: LOW, MEDIUM, HIGH. Kisi ke paas extra data nahi.                                                                  |
+| D2 record, error readonly hota, genrate hone k baad chnage nahi hota hai | API ka error response: `code` aur `message`. Banne ke baad kabhi nahi badalta.                                                        |
+| D3 sealed interface + records                                            | Notification: email ka `address`, SMS ka `phone`, push ka `deviceToken`. Naya type aaye to compiler bataye ki kahan handle karna hai. |
+| D4 Optional ,NPE exception void hoga, agr user nahi mila toh             | `findUserByEmail(email)`: shayad user mile hi na.                                                                                     |
+| D5 empty List                                                            | `ordersOf(customer)`: is customer ka ek bhi order nahi hai. Kya return karoge?                                                        |
+| D6 normal class                                                          | User account: email aur password badal sakte hain, pehchaan `id` se hai.                                                              |
 
 ---
 
 ## Part E: Apne shabdon mein (4 points, 2 each)
 
-**E1.** A2 mein `see ...` print hota hai ya nahi, aur kyun? Phir batao: A3 mein stream ne saare sales check kiye ya nahi, aur iska fayda kya hai?
+**E1.** A2 mein `see ...` print hota hai ya nahi, aur kyun? Phir batao: A3 mein stream ne saare sales check kiye ya nahi, aur iska fayda kya hai?  
+Answer :  **See ... print nhai hoga, kyu ki terminal operation nahi likh hai, toh stream execute nhai hogi** 
 
-**E2.** `orElse(x())` aur `orElseGet(() -> x())` mein farak kya hai? Ek aisa example do (apne kaam ka, code zaroori nahi) jahan galat wala use karne se asli nuksaan ho.
+**E2.** `orElse(x())` aur `orElseGet(() -> x())` mein farak kya hai? Ek aisa example do (apne kaam ka, code zaroori nahi) jahan galat wala use karne se asli nuksaan ho.  
+Answer : `orElse(x())` ek normal call hai, jo har baar call hoga, lekin `orElseGet(() -> x())`  tabhi call hota hai jb need ho. let ssume,  agr cache db main findUserByEmail se  user na mile toh apn ko DB check karna hai, `orElseGet(() -> x())`  use kiya toh user na milene pr hi woh DB check karega, lekin `orElse(x())` hamesha check karega 
