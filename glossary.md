@@ -246,3 +246,9 @@ Alphabetical. One or two lines each. Added as terms are introduced.
 - **`yield`** — gives the value of a `{ }` block inside a switch expression. `return` is not allowed there.
 - **Sequenced collection** — a collection with a defined order (`List`, `LinkedHashMap`, `LinkedHashSet`, …) that offers first/last access and `reversed()` (Java 21+).
 - **View** — an object that shows another collection's data without copying it, e.g. `list.reversed()`; later changes to the original are visible through it.
+- **Value object vs entity** — a value is equal when all its fields are equal (good fit for a record); an entity has an identity (`id`) and stays the same thing when its other fields change.
+- **`Throwable`** — the parent of everything that can be thrown; its two children are `Error` and `Exception`.
+- **`Error`** — a serious JVM problem (`OutOfMemoryError`). Not meant to be caught.
+- **Checked exception** — under `Exception` but not under `RuntimeException` (e.g. `IOException`). javac forces you to catch it or declare it.
+- **Unchecked exception** — `RuntimeException` and its subclasses (and `Error`). javac doesn't force anything.
+- **`throws`** — part of a method signature: lists the exceptions the method may pass to its caller. (`throw` is the action.)

@@ -998,6 +998,17 @@ public Optional<BigDecimal> budgetFor(Category category) {
 ledger.budgetFor(category).ifPresent(budget -> printBudgetLine(category, spent, budget));
 ```
 
+### Record or class? Ask what makes two objects equal
+- **Value** (`CategoryStat`, `Money`): equal when all fields are equal → record; its generated `equals` is exactly right.
+- **Entity** (`Expense`): has an identity. Edit the description and it is still expense #1 → `equals` on `id` only → class.
+- "It never changes" does not decide it: a class with only `private final` fields is read-only too.
+```java
+var a = new Expense(1, date, new BigDecimal("40"), Category.FOOD, "Chai");
+var b = new Expense(1, date, new BigDecimal("40"), Category.FOOD, "Chai + biscuit");
+a.equals(b)   // class with equals on id        → true  ✅ same expense
+              // record with generated equals   → false ❌ treated as two expenses
+```
+
 ---
 
 ## Mistakes I keep making (check these first)

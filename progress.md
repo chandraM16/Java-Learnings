@@ -1,11 +1,11 @@
 # Learning Progress
 
-_Last updated: 2026-12-20_
+_Last updated: 2026-12-21_
 
 Status scale: Not Started → Introduced → Practiced → Comfortable → Mastered
 
 ## Current Phase
-**Project 1 (Ledger CLI), milestone M3: refactor to modern Java.** Phases 0–4 are complete; Phase 5 (Exceptions) starts once M3 is closed.
+**Phase 5 — Exceptions**, started 2026-12-21. Phases 0–4 and Project 1 M1–M3 are complete.
 
 | Phase | Status | Checkpoint |
 |---|---|---|
@@ -14,12 +14,14 @@ Status scale: Not Started → Introduced → Practiced → Comfortable → Maste
 | 2 Object-Oriented Java | Complete by learner's decision (2026-09-29) | CP2 32/40, Part E skipped |
 | 3 Collections & Generics | Complete | CP3 33.5/40, passed 2026-11-09 |
 | 4 Modern Java | Complete | CP4 35.5/40, passed 2026-12-20 |
-| 5 Exceptions | Not started | — |
+| 5 Exceptions | In progress | — |
 
 ## Current Topic
-**Closing M3.** All 4 steps are done and both the M1 and M2 diffs are empty. Still open:
-- [ ] Cleanup: dead `StringJoiner` loop in `Category.allNames`, unused `monthlyBudget` in `Cli.printBudget`, then-unused `Ledger.budgets()`, commented-out old code in `Ledger`, `Cli` and `CategoryStat`. Re-run both diffs afterwards.
-- [ ] Design question: should `Expense` be a record? (Think: which fields make two expenses equal?)
+**5.1 Exception hierarchy, checked vs unchecked**: lesson delivered 2026-12-21 (`exercies/phase5/lesson1/`).
+- [ ] Ex1: 6 predictions (given in chat)
+- [ ] Ex2: `PriceImport.java` debug (REQUIRED)
+
+**M3 closed 2026-12-21.** Cleanup was done by Claude at the learner's request. `Expense` question: both `equals` predictions right; chose record because "expense is read-only", which doesn't decide it (the class is read-only too). Taught: `Expense` has an identity (`id`), so it stays a class. Re-check value vs entity when JPA starts.
 
 Small open items:
 - `phaseNote1.md`: the learner struck through "Scope" and "Call stack & stack traces" on 2026-09-26; ask whether that means mastered or delete.
@@ -88,7 +90,12 @@ Small open items:
 | Checkpoint 4 | **PASSED 35.5/40** (2026-12-20) | **Part A 11.5/12** (answers written in the paper; A6: cause "no merge function" right, exception name `IllegalStateException` missing, -0.5; A7 literal slip `make run` for `make ran`, not deducted). **Part B 5.5/8**: all 8 reject/ok verdicts right, but no reasons given for the 5 rejects (B1, B3, B4, B5, B6: 0.5 each, per the paper's rule); learner may still add one-line reasons to recover up to 2.5. **Part C 10/10** (2026-12-20): all 10 bugs fixed on first submission, output identical to target, `-Xlint:all` clean, `main` untouched, adding a `Wallet` type gives compile errors in `amount` and `fee`. Gap in the written notes: the three silent bugs (trim, copy, `default -> 0`) were labelled "runtime error"; the `reversed()` reason was wrong; no notes for the `Optional` fixes. **Part D 4.5/6**: all 6 choices right, no reason given for D3, D5, D6 (-0.5 each). **Part E 4/4**: E1 2/2 (no terminal operation, so nothing runs ✅; A3 half answered in a follow-up: condition true at S2, remaining sales need no check ✅); E2 2/2 (own example: cache lookup falling back to a DB query, very good). **Total 35.5/40**, all three gates met. Issued 2026-12-19; all answers verified by running, key not stored in the repo. |
 | Phase 4 revision (4.1–4.4) | — | 2026-12-03: learner asked for a revision. Drill `exercies/phase4/revision/Phase4Revision.java` (13 predict items, mixes 4.1–4.4 + enum declaration-order from M2); answers verified, not stored. Predictions pending. |
 
-### Phases 5–19
+### Phase 5 — Exceptions
+| Topic | Status | Evidence |
+|---|---|---|
+| 5.1 Exception hierarchy, checked vs unchecked | Introduced | 2026-12-21: lesson delivered, exercises pending |
+
+### Phases 6–19
 Not Started (see `roadmap.md`).
 
 ## Needs Review
@@ -266,7 +273,7 @@ Not Started (see `roadmap.md`).
 |---|---|
 | M1 model, REPL, add/list/delete | Complete 2026-11-11 |
 | M2 reports: months, summary, budget | Complete 2026-11-12 |
-| M3 streams, Collectors, records, `Optional` | Logic complete 2026-12-20; cleanup + design question open |
+| M3 streams, Collectors, records, `Optional` | Complete 2026-12-21 |
 | M4 custom exceptions, validation layer | Not started (with Phase 5) |
 | M5 CSV save/load | Not started (with Phase 6) |
 
@@ -281,8 +288,8 @@ Not Started (see `roadmap.md`).
 - Lesson 2 (packages/classpath): 3/5 — reasoning noticeably better than Lesson 1
 
 ## Next
-1. Close M3: cleanup, both diffs empty, `Expense` design question.
-2. Phase 5, Exceptions (5.1 hierarchy, checked vs unchecked). Create `phaseNote5.md` and add it to `notes.md` when it starts.
+1. Finish 5.1 (Ex1 + Ex2).
+2. 5.2 `try`/`catch`/`finally`, multi-catch, try-with-resources; then 5.3 and 5.4.
 3. Project 1 M4, alongside or after Phase 5. Carried forward from M1: `Ledger.add` trusts `Cli` for validation, so the domain should protect its own invariants.
 4. Checkpoint 5. Give each reason its own blank in the paper (CP4 lesson).
 5. Keep re-checking: type erasure (3.6), silent bug vs run-time error, comparing output before reporting "done".

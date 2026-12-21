@@ -200,21 +200,7 @@ public class Cli {
         }
 
         Map<Category, BigDecimal> monthlySpent = ledger.spentInMonth(yearMonth);
-        Map<Category, BigDecimal> monthlyBudget = ledger.budgets();
 
-        // for (Category category : Category.values()) {
-        //     BigDecimal spent = monthlySpent.getOrDefault(category, BigDecimal.ZERO.setScale(2));
-        //     BigDecimal budget = monthlyBudget.get(category);
-        //     if (budget == null) {
-        //         continue; // OTHER Category
-        //     }
-        //     String line = String.format("%-8s %10s / %10s", category, spent, budget);
-        //     if (spent.compareTo(budget) > 0) {
-        //         BigDecimal overSpent = spent.subtract(budget);
-        //         line += "  OVER by " + overSpent;
-        //     }
-        //     IO.println(line);
-        // }
         for (Category category : Category.values()) {
             BigDecimal spent = monthlySpent.getOrDefault(category, BigDecimal.ZERO.setScale(2));
             ledger.budgetFor(category).ifPresent(budget -> printBudgetLine(category, spent, budget));   // budget hai, tabhi print
