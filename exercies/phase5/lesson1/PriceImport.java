@@ -13,7 +13,7 @@ import java.nio.file.Path;
 public class PriceImport {
 
     // (1) Does not compile. A missing file is the caller's decision, so don't handle it here.
-    static String readFile(String path) {
+    static String readFile(String path) throws IOException {
         return Files.readString(Path.of(path));
     }
 
@@ -21,15 +21,16 @@ public class PriceImport {
     static String parsePrice(String text) {
         try {
             return "price " + Integer.parseInt(text.strip());
-        } catch (RuntimeException e) {
+        } catch (NumberFormatException e) {
             return "bad number";
         }
+        
     }
 
     // (3) Does not compile where it is called. Wrong kind of exception for a wrong argument.
-    static void checkQuantity(int quantity) throws Exception {
+    static void checkQuantity(int quantity) throws IllegalArgumentException {
         if (quantity <= 0) {
-            throw new Exception("quantity must be > 0");
+            throw new IllegalArgumentException("quantity must be > 0");
         }
     }
 

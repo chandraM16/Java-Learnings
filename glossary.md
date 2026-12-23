@@ -251,4 +251,10 @@ Alphabetical. One or two lines each. Added as terms are introduced.
 - **`Error`** — a serious JVM problem (`OutOfMemoryError`). Not meant to be caught.
 - **Checked exception** — under `Exception` but not under `RuntimeException` (e.g. `IOException`). javac forces you to catch it or declare it.
 - **Unchecked exception** — `RuntimeException` and its subclasses (and `Error`). javac doesn't force anything.
+- **`finally`** — block that runs whenever its `try` ends, exception or not. It doesn't catch anything.
+- **Multi-catch** — `catch (A | B e)`: one block for several exceptions that are not parent and child.
+- **try-with-resources** — `try (Res r = ...) { }`: Java calls `r.close()` automatically at the end of the block.
+- **`AutoCloseable`** — interface with one method, `close()`. Only such types can be used in try-with-resources.
+- **Suppressed exception** — exception from `close()` attached to the main exception from the body (`e.getSuppressed()`).
+- **Resource leak** — something opened but never closed (connection, file); a pool eventually runs out.
 - **`throws`** — part of a method signature: lists the exceptions the method may pass to its caller. (`throw` is the action.)

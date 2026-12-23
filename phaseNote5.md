@@ -51,6 +51,14 @@ if (quantity <= 0) {
 ### Both kinds happen at run time
 - "Checked" describes **what javac checks** (did you catch or declare it?), not when the exception occurs.
 
+- **javac or JVM? Read the first line of the error:**
+
+```java
+PriceImport.java:17: error: ...                                    // javac: nothing ran at all
+Exception in thread "main" java.lang.NumberFormatException: ...    // JVM: it compiled, then crashed while running
+```
+- `java File.java` compiles and runs in one command, so the two steps look like one. They are still separate.
+
 ### `throw` vs `throws`
 ```java
 throw new IOException("disk full");      // throw  = an action: throws one now
@@ -72,8 +80,70 @@ catch (NumberFormatException e) { return "bad number"; }   // ✅ only what we e
 
 ---
 
+## 5.2 `finally`, multi-catch, try-with-resources
+
+### `finally`
+- Runs when the `try` ends, in every case: normal end, `return`, caught exception, uncaught exception.
+- `finally` does **not** catch anything. An uncaught exception runs `finally` and then keeps going up to the caller.
+
+```java
+try {
+    System.out.println("parsed " + Integer.parseInt(text));
+} catch (NumberFormatException e) {
+    System.out.println("caught " + e.getMessage());
+} finally {
+    System.out.println("finally");
+}
+// text = "42"  → parsed 42, finally
+// text = "abc" → caught For input string: "abc", finally
+```
+- Never `return` from `finally`: it throws away the exception that was on its way up.
+
+```java
+finally { return total; }              // ❌ exception lost, caller gets a wrong total
+finally { System.out.println("x"); }   // ✅ cleanup only
+```
+
+### Multi-catch
+- One block for several **unrelated** exceptions. A parent and its child together is a compile error: the parent alone already covers both.
+
+```java
+catch (NumberFormatException | DateTimeException e) { ... }          // ✅
+catch (IllegalArgumentException | NumberFormatException e) { ... }   // ❌ → error: Alternatives in a multi-catch statement cannot be related by subclassing
+```
+
+### try-with-resources
+- For anything that must be closed: files, DB connections, sockets. The type must implement `AutoCloseable` (one method: `close()`).
+- Java calls `close()` at the end of the block, exception or not.
+
+```java
+Connection c = new Connection();       // ❌ query throws → close() is skipped → leak
+c.query(sql);
+c.close();
+
+try (Connection c = new Connection()) {   // ✅ always closed
+    c.query(sql);
+}
+```
+- Several resources close in **reverse** order of opening.
+- The resource is closed **before** a `catch` or `finally` of the same `try` runs.
+- `close()` may declare a checked exception (`BufferedReader.close()` → `IOException`), so you must catch or declare that too.
+- If the body and `close()` both throw, the body's exception wins; the other one is attached to it (`e.getSuppressed()`).
+
+---
+
 ## Mistakes I keep making (check these first)
 
 ```java
+Integer.parseInt("12x");             // ❌ "javac error": javac only checks the type (String ✅), not the value
+                                     // ✅ compiles, throws NumberFormatException at run time
+
+static void load() throws IOException { System.out.println("loading"); }
+static void start() { load(); }      // ❌ "ok, load never throws": javac reads load's `throws`, not its body
+                                     // → error: unreported exception IOException; must be caught or declared to be thrown
+
+catch (NullPointerException e) { return "null price: bug"; }   // ❌ a bug turned into a normal return value: the caller thinks it worked
+                                     // ✅ don't catch it here; let it reach the caller
+
 // "silent bug = run-time error"      // ❌ exception thrown → run-time error; wrong result, no exception → silent bug
 ```

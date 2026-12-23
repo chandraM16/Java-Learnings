@@ -1,6 +1,6 @@
 # Learning Progress
 
-_Last updated: 2026-12-21_
+_Last updated: 2026-12-23_
 
 Status scale: Not Started → Introduced → Practiced → Comfortable → Mastered
 
@@ -17,9 +17,11 @@ Status scale: Not Started → Introduced → Practiced → Comfortable → Maste
 | 5 Exceptions | In progress | — |
 
 ## Current Topic
-**5.1 Exception hierarchy, checked vs unchecked**: lesson delivered 2026-12-21 (`exercies/phase5/lesson1/`).
-- [ ] Ex1: 6 predictions (given in chat)
-- [ ] Ex2: `PriceImport.java` debug (REQUIRED)
+**5.2 `finally`, multi-catch, try-with-resources**: lesson delivered 2026-12-23 (`exercies/phase5/lesson2/`, demo `TryDemo.java`).
+- [ ] Ex1: 6 predictions (`Ex1.md`; items 2 and 6 re-check the 5.1 gap, javac vs JVM)
+- [ ] Ex2: `StockService.java` debug (REQUIRED)
+
+5.1 closed 2026-12-23. Open gap carried into 5.2: says "javac error" for exceptions thrown at run time (2nd time in 5.1). Proof file: `exercies/phase5/lesson1/CompileVsRun.java`.
 
 **M3 closed 2026-12-21.** Cleanup was done by Claude at the learner's request. `Expense` question: both `equals` predictions right; chose record because "expense is read-only", which doesn't decide it (the class is read-only too). Taught: `Expense` has an identity (`id`), so it stays a class. Re-check value vs entity when JPA starts.
 
@@ -93,7 +95,8 @@ Small open items:
 ### Phase 5 — Exceptions
 | Topic | Status | Evidence |
 |---|---|---|
-| 5.1 Exception hierarchy, checked vs unchecked | Introduced | 2026-12-21: lesson delivered, exercises pending |
+| 5.1 Exception hierarchy, checked vs unchecked | Practiced | 2026-12-21: lesson delivered, recapped 2026-12-22. Ex1 3/6: checked/unchecked rule itself solid (2, 3, 4 with reasons); missed that a bad `parseInt` argument is a run-time exception, not a javac error (1), and that javac goes by the `throws` clause, not the body (6); honest "idk" on (5). Ex2 3/3 after 3 rounds (2026-12-23). Recheck 2.5/3: NPE passes a non-matching `catch` ✅, `throws` read from the signature ✅, (1) right exception but credited to javac |
+| 5.2 `finally`, multi-catch, try-with-resources | Introduced | 2026-12-23: lesson delivered, exercises pending |
 
 ### Phases 6–19
 Not Started (see `roadmap.md`).
@@ -149,6 +152,11 @@ Not Started (see `roadmap.md`).
 ## Exercises
 | Date | Exercise | Result | Notes |
 |---|---|---|---|
+| 2026-12-23 | L5.1 Recheck (chat) | ✅ 2.5/3 | (2) and (3) right with reasons. (1) named `NumberFormatException` but wrote that javac handles it; it compiles and the JVM throws. Didn't say whether `done` / `C` print. |
+| 2026-12-23 | L5.1 Ex2 PriceImport (REQUIRED) v3 | ✅ 3/3 | Extra NPE catch removed, so the bug reaches `main`; output matches the target exactly. |
+| 2026-12-23 | L5.1 Ex2 PriceImport (REQUIRED) v2 | ⚠️ close | `catch (NumberFormatException e)` ✅. Extra `catch (NullPointerException e) { return "null price..."; }` turns a bug into a normal return value, so output is `null -> null price: ...` instead of `null price: ...`. |
+| 2026-12-22 | L5.1 Ex2 PriceImport (REQUIRED) v1 | ⚠️ 2/3 | (1) `throws IOException` ✅, (3) `IllegalArgumentException` ✅ (redundant `throws` left in the signature). (2) not touched: output still says `null -> bad number` instead of the target's `null price: this is a bug in our code`. Submitted as done without comparing against the target output (recurring). |
+| 2026-12-22 | L5.1 Ex1 predictions | ⚠️ 3/6 | (2)(3)(4) right with reasons. (1) said `javac error`; actual `B`, `C`. (5) "i dont know"; actual: uncaught `DateTimeParseException`, nothing printed. (6) said yes; actual: `unreported exception IOException`. |
 | 2026-12-19 | L4.5 Ex2 CustomerLookup (REQUIRED) | ✅ 3/3 (v2) | (1) `flatMap` ✅; (2) `map(...).orElse("unknown")` ✅; (3) unchanged: `orElse(createGuest())` runs for every customer. Both files were reported as done, but one does not compile and the other misses its target output: run + compare before reporting is still the gap. |
 | 2026-12-19 | L4.5 deferred predictions A/B/C | ✅ 3/3 | NPE at the `Optional.of(n)` line; both calls run `fallback` on an empty box; `none`. |
 | 2026-12-17 | L4.8 Ex2 ShippingMail (REQUIRED) | ✅ 3/3 (v3) | (1) `yield` ✅; (3) text aligned with the closing delimiter ✅; (2) added `case SHIPPED` but kept the switch statement, so output matches while a new `CANCELLED` status still silently gives `?`. Output right, stated requirement (compile error when forgotten) missed. |
@@ -288,8 +296,8 @@ Not Started (see `roadmap.md`).
 - Lesson 2 (packages/classpath): 3/5 — reasoning noticeably better than Lesson 1
 
 ## Next
-1. Finish 5.1 (Ex1 + Ex2).
-2. 5.2 `try`/`catch`/`finally`, multi-catch, try-with-resources; then 5.3 and 5.4.
+1. Finish 5.2 (Ex1 + Ex2).
+2. 5.3 custom exceptions and cause chains; then 5.4 exception design.
 3. Project 1 M4, alongside or after Phase 5. Carried forward from M1: `Ledger.add` trusts `Cli` for validation, so the domain should protect its own invariants.
 4. Checkpoint 5. Give each reason its own blank in the paper (CP4 lesson).
 5. Keep re-checking: type erasure (3.6), silent bug vs run-time error, comparing output before reporting "done".
