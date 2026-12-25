@@ -307,5 +307,9 @@ new OrderException("bad order id", e)   // e.getCause() → the original NumberF
 
 // try-with-resources order: open → body → close → catch → finally   (close comes BEFORE catch)
 
+catch (IllegalStateException e) { return "500 internal error"; }
+catch (RuntimeException e)      { return "400 " + e.getMessage(); }   // ❌ any unknown bug (NPE) is shown to the user as a 400
+                                                                      // ✅ name the 400s (IllegalArgumentException); the last wide catch = 500
+
 // "silent bug = run-time error"      // ❌ exception thrown → run-time error; wrong result, no exception → silent bug
 ```

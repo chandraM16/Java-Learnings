@@ -1,3 +1,4 @@
+
 import java.util.List;
 
 // Lesson 5.4 debug (REQUIRED). Run: java exercies/phase5/lesson4/PaymentApi.java
@@ -13,6 +14,7 @@ import java.util.List;
 public class PaymentApi {
 
     static class InsufficientBalanceException extends RuntimeException {
+
         InsufficientBalanceException() {
             super("not enough balance");
         }
@@ -20,6 +22,7 @@ public class PaymentApi {
 
     // Pretend external service. Off-limits. It is down for amount 13.
     static class Gateway {
+
         static void charge(int amount) {
             if (amount == 13) {
                 throw new IllegalStateException("gateway timeout at 10.0.0.7");
@@ -35,7 +38,7 @@ public class PaymentApi {
         try {
             amount = Integer.parseInt(text);
         } catch (NumberFormatException e) {
-            // ignore
+            throw new IllegalArgumentException("invalid amount '" + text + "'", e);
         }
         return amount;
     }
@@ -45,11 +48,11 @@ public class PaymentApi {
         if (amount <= 0) {
             throw new IllegalArgumentException("amount must be > 0");
         }
-        balance -= amount;
-        if (balance < 0) {
+        if (balance - amount < 0) {
             throw new InsufficientBalanceException();
         }
         Gateway.charge(amount);
+        balance -= amount;
     }
 
     // (3) Every failure becomes a 400, and internal details reach the user.
@@ -58,8 +61,12 @@ public class PaymentApi {
             int amount = parseAmount(text);
             pay(amount);
             return "200 paid " + amount + ", balance " + balance;
-        } catch (RuntimeException e) {
+        } catch (InsufficientBalanceException e) {
+            return "409 " + e.getMessage();
+        } catch (IllegalArgumentException e) {
             return "400 " + e.getMessage();
+        } catch (RuntimeException e) {
+            return "500 " + "internal error";
         }
     }
 

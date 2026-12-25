@@ -17,11 +17,11 @@ Status scale: Not Started → Introduced → Practiced → Comfortable → Maste
 | 5 Exceptions | In progress | — |
 
 ## Current Topic
-**5.4 Exception design**: lesson delivered 2026-12-25 (`exercies/phase5/lesson4/`). Last lesson of the phase.
-- [ ] Ex1: 6 items (`Ex1.md`; 3-5 re-check the 5.3 misses: cause, implicit `super()`, close before catch)
-- [ ] Ex2: `PaymentApi.java` debug (REQUIRED)
+**All Phase 5 lessons (5.1-5.4) are done as of 2026-12-25.** Left in the phase: Project 1 M4 and Checkpoint 5 (suggested order: M4 first; learner to confirm).
 
-5.1 closed 2026-12-23, 5.2 closed 2026-12-24, 5.3 closed 2026-12-25.
+Carry into M4 (from the 5.4 review):
+- Pass the cause when translating: `PaymentApi.parseAmount` dropped it, and `Cli`'s parse methods (`parseDate`-style catches that throw `IllegalArgumentException`) do the same.
+- Boundary handler: known exceptions get specific answers, the last wide catch means "unknown → 500", not 400.
 
 **M3 closed 2026-12-21.** Cleanup was done by Claude at the learner's request. `Expense` question: both `equals` predictions right; chose record because "expense is read-only", which doesn't decide it (the class is read-only too). Taught: `Expense` has an identity (`id`), so it stays a class. Re-check value vs entity when JPA starts.
 
@@ -98,7 +98,7 @@ Small open items:
 | 5.1 Exception hierarchy, checked vs unchecked | Practiced | 2026-12-21: lesson delivered, recapped 2026-12-22. Ex1 3/6: checked/unchecked rule itself solid (2, 3, 4 with reasons); missed that a bad `parseInt` argument is a run-time exception, not a javac error (1), and that javac goes by the `throws` clause, not the body (6); honest "idk" on (5). Ex2 3/3 after 3 rounds (2026-12-23). Recheck 2.5/3: NPE passes a non-matching `catch` ✅, `throws` read from the signature ✅, (1) right exception but credited to javac |
 | 5.2 `finally`, multi-catch, try-with-resources | Practiced | 2026-12-23: lesson delivered; asked for a deeper explanation of automatic `close()` (`CloseDemo.java`). Ex2 3/3 first try, but Ex1 1.5/6: writes the right code, couldn't say what javac rejects. Recheck 2026-12-24: javac/JVM + checked/unchecked 5/5; `close` line missed again |
 | 5.3 Custom exceptions, wrapping & cause chains | Practiced | 2026-12-24: lesson delivered. 2026-12-25: Ex2 3/3 first try; Ex1 3/6, `getCause()` and implicit `super()` not settled in theory though used correctly in Ex2 |
-| 5.4 Exception design | Introduced | 2026-12-25: lesson delivered, exercises pending |
+| 5.4 Exception design | Practiced | 2026-12-25: Ex1 6/6 with reasons, including all three 5.3 re-checks (cause, implicit `super()`, close before catch). Ex2 output exact; cause dropped in (1), default catch still 400 in (3) |
 
 ### Phases 6–19
 Not Started (see `roadmap.md`).
@@ -154,6 +154,8 @@ Not Started (see `roadmap.md`).
 ## Exercises
 | Date | Exercise | Result | Notes |
 |---|---|---|---|
+| 2026-12-25 | L5.4 Ex2 PaymentApi (REQUIRED) | ✅ output exact, ⚠️ 2 design points | (2) check → charge → deduct, right on the first try. (1) translated correctly but without the cause. (3) 409/500 split done, but the last `catch (RuntimeException e)` still returns 400 + message, so an unexpected NPE reaches the user as a 400. |
+| 2026-12-25 | L5.4 Ex1 predictions + choices | ✅ 6/6 | First full score of the phase, every reason written. The 5.3 gaps are closed. |
 | 2026-12-25 | L5.3 Ex2 OrderLookup (REQUIRED) | ✅ 3/3 first try | Unchecked parent + `super(message)`, cause passed through, specific exception thrown. Output exact. |
 | 2026-12-25 | L5.3 Ex1 predictions | ⚠️ 3/6 | (1) right with a correct reason, (2) right. (3) said `too late`, actual `null`: knew Java calls `super` by default, not that it is the no-argument one. (4) line 1 right, line 2 said `OrderException` (honestly unsure), actual `NumberFormatException`. (5) said the message, actual `null`. (6) all 5 lines present this time, but `caught` placed before `close file`. |
 | 2026-12-24 | L5.2 Recheck | ✅ 5/5 + ⚠️ (6) | (1)-(5) all right on both javac/JVM and checked/unchecked. (6) wrote `open X work end`: `close db` missing (2nd time), and `X` left as a literal instead of `db`. |
@@ -303,11 +305,10 @@ Not Started (see `roadmap.md`).
 - Lesson 2 (packages/classpath): 3/5 — reasoning noticeably better than Lesson 1
 
 ## Next
-1. Finish 5.4 (Ex1 + Ex2).
-2. Decide the order with the learner: Project 1 M4 or Checkpoint 5 first.
-3. Project 1 M4, alongside or after Phase 5. Carried forward from M1: `Ledger.add` trusts `Cli` for validation, so the domain should protect its own invariants.
-4. Checkpoint 5. Give each reason its own blank in the paper (CP4 lesson).
-5. Keep re-checking: type erasure (3.6), silent bug vs run-time error, comparing output before reporting "done".
+1. Confirm the order with the learner: Project 1 M4 (suggested first) or Checkpoint 5.
+2. Project 1 M4, alongside or after Phase 5. Carried forward from M1: `Ledger.add` trusts `Cli` for validation, so the domain should protect its own invariants.
+3. Checkpoint 5. Give each reason its own blank in the paper (CP4 lesson).
+4. Keep re-checking: type erasure (3.6), silent bug vs run-time error, comparing output before reporting "done".
 
 ## History (older status notes)
 Moved here unchanged on 2026-12-20. These describe the state at the time they were written; the sections at the top are current.

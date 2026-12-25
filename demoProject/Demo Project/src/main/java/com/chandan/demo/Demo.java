@@ -7,16 +7,19 @@ import java.nio.file.Path;
 public class Demo {
     static void main() throws Exception {
 
+        RuntimeException e = new RuntimeException("cannot save", new IOException("disk full"));
+        System.out.println(e.getMessage());
+        System.out.println(e.getCause().getMessage());
+
+    }
+
+    static int parse(String text) {
+        int n = 0;
         try {
-            try {
-                Integer.parseInt("x");
-            } catch (NumberFormatException e) {
-                throw new OrderException("bad order id", e);
-            }
-        } catch (OrderException e) {
-            System.out.println(e.getMessage());
-            System.out.println(e.getCause().getClass().getSimpleName());
+            n = Integer.parseInt(text);
+        } catch (NumberFormatException e) {
         }
+        return n;
     }
 
     static class OrderException extends RuntimeException {
