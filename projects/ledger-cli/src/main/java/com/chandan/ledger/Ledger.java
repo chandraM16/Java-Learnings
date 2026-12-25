@@ -22,6 +22,12 @@ public class Ledger {
     private static final Comparator<CategoryStat> BY_COUNT_DESC_THEN_NAME = Comparator.comparingInt(CategoryStat::count).reversed().thenComparing((s) -> s.category().name());
 
     public Expense add(LocalDate date, BigDecimal amount, Category category, String description) {
+        if (date.isAfter(LocalDate.now())) {
+            throw new LedgerException("date is in the future: " + date);
+        }
+        if (amount.signum() <= 0 || amount.stripTrailingZeros().scale() > 2) {
+            throw new LedgerException("amount must be positive with at most 2 decimals: '" + amount + "'");
+        }
         Expense expense = new Expense(nextId, date, amount, category, description);
         expenseMap.put(nextId, expense);
         nextId++;
@@ -32,8 +38,11 @@ public class Ledger {
         return expenseMap.values().stream().sorted(BY_DATE_THEN_ID).toList();
     }
 
-    public boolean delete(long id) {
-        return expenseMap.remove(id) != null;
+    public void delete(long id) {
+        Expense removedExpense = expenseMap.remove(id);
+        if (removedExpense == null) {
+            throw new ExpenseNotFoundException(id);
+        }
     }
 
     public Map<YearMonth, BigDecimal> totalsByMonth() {

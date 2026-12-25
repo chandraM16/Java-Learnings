@@ -1,0 +1,8 @@
+Ledger CLI. Type 'help' for commands.
+> Error: internal error
+> Added #1: 2026-11-05 FOOD          50.00  Chai
+> #1   2026-11-05 FOOD          50.00  Chai
+Total: 50.00 (1 expense)
+> Error: invalid month 'abc' (expected yyyy-mm)
+> Error: no expense with id 99
+> Bye.

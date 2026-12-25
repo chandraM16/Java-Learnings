@@ -1,0 +1,6 @@
+add 2026-11-05 1e2147483647 FOOD Chai
+add 2026-11-05 50 FOOD Chai
+list
+budget abc
+delete 99
+quit

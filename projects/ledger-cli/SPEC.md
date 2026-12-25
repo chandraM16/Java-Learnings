@@ -252,3 +252,33 @@ Run it from the workspace root. Only `== m1` and `== m2` printed means both pass
 - [ ] Money still starts from `BigDecimal.ZERO` and is added with `BigDecimal::add`; no `double`.
 - [ ] No `null` check for a missing budget in `Cli`.
 - [ ] Design question: should `Expense` become a record too? Answer in 1–2 lines (hint: look at its `equals`).
+
+---
+
+## M4 — exceptions and validation
+
+No new commands, and the output stays the same: both diffs must stay empty. What changes is **who** detects a problem and **who** reports it.
+
+- `Cli` turns text into types (format errors: `abc` is not a number).
+- `Ledger` protects the rules (rule errors: a negative amount, a future date), so no caller can store a bad expense.
+- One place in `Cli` turns exceptions into `Error: ...` lines.
+
+### Steps
+
+1. `LedgerException` (unchecked): the project's own exception. The four `parseX` methods in `Cli` throw it, with the cause when there is one.
+2. `ExpenseNotFoundException extends LedgerException`, carrying the id. `Ledger.delete` throws it instead of returning `false`.
+3. The amount and date rules move from `Cli` into the domain, checked before any state changes.
+4. One boundary handler in `run()`; the local `catch` + print blocks go away. An unknown `RuntimeException` prints `Error: internal error`, sends the stack trace to stderr (`e.printStackTrace()`) for the developer, and the loop keeps running.
+
+If one line has two errors, format errors are now reported before rule errors (this replaces the strict order in the M1 table; the sample files have no such line).
+
+### Done = both diffs empty after EVERY step
+
+Same command as M3, run from the workspace root. After Step 4 also `sample-m4.txt` against `expected-m4.txt`: its first line has an extreme amount (`1e2147483647`) that crashes the program before Step 4.
+
+### Requirements checklist (graded in review)
+
+- [ ] No `throw new IllegalArgumentException` left in `Cli`.
+- [ ] Every `throw` inside a `catch` passes the original exception as the cause.
+- [ ] `new Ledger().add(...)` with a negative amount throws, without going through `Cli`, and uses up no id.
+- [ ] The wide `catch (RuntimeException e)` exists in exactly one place, as the last block, and never prints `e.getMessage()` to the user.

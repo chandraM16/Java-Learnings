@@ -16,27 +16,37 @@ public class Cli {
     }
 
     public void run() {
+
         IO.println("Ledger CLI. Type 'help' for commands.");
         while (true) {
-            String line = IO.readln("> ");
+            try {
+                String line = IO.readln("> ");
 
-            if (line == null) {
-                break;
+                if (line == null) {
+                    break;
+                }
+
+                line = line.strip();
+
+                if (line.isEmpty()) {
+                    continue;
+                }
+
+                boolean keepGoing = handle(line);
+
+                if (!keepGoing) {
+                    break;
+                }
+            } catch (LedgerException e) {
+                IO.println("Error: " + e.getMessage());
+            } catch (RuntimeException e) {
+                IO.println("Error: internal error");
+                e.printStackTrace();     // developer ke liye, stderr par jaata hai
             }
 
-            line = line.strip();
-
-            if (line.isEmpty()) {
-                continue;
-            }
-
-            boolean keepGoing = handle(line);
-
-            if (!keepGoing) {
-                break;
-            }
         }
         IO.println("Bye.");
+
     }
 
     private boolean handle(String line) {
@@ -48,8 +58,7 @@ public class Cli {
                 printHelp();
                 yield true;
             }
-            case "quit" ->
-                false;
+            case "quit" -> false;
 
             case "add" -> {
                 addExpense(args);
@@ -89,19 +98,13 @@ public class Cli {
             IO.println("Error: usage: add <yyyy-mm-dd> <amount> <category> <description>");
             return;
         }
+        LocalDate date = parseDate(parts[0]);
+        BigDecimal amount = parseAmount(parts[1]);
+        Category category = parseCategory(parts[2]);
+        String description = parts[3];
 
-        try {
-            LocalDate date = parseDate(parts[0]);
-            BigDecimal amount = parseAmount(parts[1]);
-            Category category = parseCategory(parts[2]);
-            String description = parts[3];
-
-            Expense expense = ledger.add(date, amount, category, description);
-            IO.println("Added #" + expense.getId() + ": " + expense.toLine());
-        } catch (IllegalArgumentException e) {
-            IO.println("Error: " + e.getMessage());
-        }
-
+        Expense expense = ledger.add(date, amount, category, description);
+        IO.println("Added #" + expense.getId() + ": " + expense.toLine());
     }
 
     private void deleteExpense(String args) {
@@ -109,18 +112,9 @@ public class Cli {
             IO.println("Error: usage: delete <id>");
             return;
         }
-
-        try {
-            long id = parseId(args); // taking 1st id and ignoring rest of args
-            boolean isRemoved = ledger.delete(id);
-            if (isRemoved) {
-                IO.println("Deleted #" + id);
-            } else {
-                IO.println("Error: no expense with id " + id);
-            }
-        } catch (IllegalArgumentException e) {
-            IO.println("Error: " + e.getMessage());
-        }
+        long id = parseId(args);
+        ledger.delete(id);
+        IO.println("Deleted #" + id);
     }
 
     private void printList() {
@@ -190,15 +184,7 @@ public class Cli {
             return;
         }
 
-        YearMonth yearMonth;
-
-        try {
-            yearMonth = YearMonth.parse(args);
-        } catch (DateTimeParseException e) {
-            IO.println("Error: invalid month '" + args + "' (expected yyyy-mm)");
-            return;
-        }
-
+        YearMonth yearMonth = parseMonth(args);
         Map<Category, BigDecimal> monthlySpent = ledger.spentInMonth(yearMonth);
 
         for (Category category : Category.values()) {
@@ -207,15 +193,21 @@ public class Cli {
         }
     }
 
+    private YearMonth parseMonth(String monthStr) {
+        YearMonth yearMonth;
+        try {
+            return YearMonth.parse(monthStr);
+        } catch (DateTimeParseException e) {
+            throw new LedgerException("invalid date '" + monthStr + "' (expected yyyy-mm)", e);
+        }
+    }
+
     private LocalDate parseDate(String dateStr) {
         LocalDate date;
         try {
             date = LocalDate.parse(dateStr);
         } catch (DateTimeParseException e) {
-            throw new IllegalArgumentException("invalid date '" + dateStr + "' (expected yyyy-mm-dd)");
-        }
-        if (date.isAfter(LocalDate.now())) {
-            throw new IllegalArgumentException("date is in the future: " + date);
+            throw new LedgerException("invalid date '" + dateStr + "' (expected yyyy-mm-dd)", e);
         }
         return date;
     }
@@ -225,10 +217,7 @@ public class Cli {
         try {
             amount = new BigDecimal(amountStr);
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("invalid amount '" + amountStr + "'");
-        }
-        if (amount.signum() <= 0 || amount.stripTrailingZeros().scale() > 2) {
-            throw new IllegalArgumentException("amount must be positive with at most 2 decimals: '" + amountStr + "'");
+            throw new LedgerException("invalid amount '" + amountStr + "'", e);
         }
         return amount;
     }
@@ -238,7 +227,7 @@ public class Cli {
         try {
             category = Category.valueOf(categoryString.strip().toUpperCase());
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("unknown category '" + categoryString + "' (valid: " + Category.allNames() + ")");
+            throw new LedgerException("unknown category '" + categoryString + "' (valid: " + Category.allNames() + ")", e);
         }
         return category;
     }
@@ -248,7 +237,7 @@ public class Cli {
         try {
             id = Long.parseLong(idString);
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("invalid id '" + idString + "'");
+            throw new LedgerException("invalid id '" + idString + "'", e);
         }
         return id;
     }

@@ -17,11 +17,13 @@ Status scale: Not Started → Introduced → Practiced → Comfortable → Maste
 | 5 Exceptions | In progress | — |
 
 ## Current Topic
-**All Phase 5 lessons (5.1-5.4) are done as of 2026-12-25.** Left in the phase: Project 1 M4 and Checkpoint 5 (suggested order: M4 first; learner to confirm).
+**Project 1 M4: exceptions and validation**, started 2026-12-25 (learner chose M4 before Checkpoint 5). All Phase 5 lessons are done. Steps are in `SPEC.md` (M4); both diffs were empty at the start and must stay empty after every step.
+- [x] Step 1: `LedgerException` + `Cli` parse methods (2026-12-25). Causes passed in all 4 places, both diffs empty, prediction for the un-updated `catch` right with the reason. One fix carried into Step 2: `addExpense`/`deleteExpense` catch `RuntimeException` instead of `LedgerException` (same too-wide catch as 5.1 Ex2 and 5.4 Ex2)
+- [x] Step 2: `ExpenseNotFoundException`, `Ledger.delete` throws (2026-12-25). Correct first try, both diffs empty, prediction right with the reason (child of `LedgerException`). Step 1's too-wide catches narrowed. Only leftover: a stale comment in `Cli.deleteExpense`
+- [x] Step 3: amount/date rules moved into `Ledger.add` (2026-12-25), closes the M1 item. Correct first try: checks before any state change, both diffs empty, `LedgerCheck` output exact. Also fixed the two Step 2 remarks unasked (stale comment, `super(...)` first). Predictions and the "why #1" line were not sent; "why #1" re-asked with Step 4
+- [ ] Step 4: one boundary handler in `run()`; unknown → `internal error` + stack trace to stderr (given 2026-12-25). Real crash found for it: `add 2026-11-05 1e2147483647 FOOD Chai` → uncaught `ArithmeticException: Underflow` from `Expense`'s `setScale(2)`. New `test-data/sample-m4.txt` / `expected-m4.txt`. **Review 1 (2026-12-25): not passed, all three diffs fail.** The `try` wraps the whole `while` loop, so the first error of any kind ends the program (4d question 1 was about exactly this and was not answered); `parseMonth` kept `parseDate`'s message. The `catch` blocks, their order, the removed local catches and the cause are right. Reported "done" without reading the diff output. 2 fixes requested. **Review 2 (2026-12-25): loop fix right, m1 empty; m2 and m4 still fail on one word** (`parseMonth` says `invalid date`, should be `invalid month`, `Cli.java:201`). Again reported "done" without running the diff command. Rest of the M4 checklist verified. "Why #1" not answered after 3 asks → put it into Checkpoint 5
 
-Carry into M4 (from the 5.4 review):
-- Pass the cause when translating: `PaymentApi.parseAmount` dropped it, and `Cli`'s parse methods (`parseDate`-style catches that throw `IllegalArgumentException`) do the same.
-- Boundary handler: known exceptions get specific answers, the last wide catch means "unknown → 500", not 400.
+Watch, from the 5.4 review: pass the cause when translating; the last wide catch means "unknown", not a user error.
 
 **M3 closed 2026-12-21.** Cleanup was done by Claude at the learner's request. `Expense` question: both `equals` predictions right; chose record because "expense is read-only", which doesn't decide it (the class is read-only too). Taught: `Expense` has an identity (`id`), so it stays a class. Re-check value vs entity when JPA starts.
 
@@ -291,7 +293,7 @@ Not Started (see `roadmap.md`).
 | M1 model, REPL, add/list/delete | Complete 2026-11-11 |
 | M2 reports: months, summary, budget | Complete 2026-11-12 |
 | M3 streams, Collectors, records, `Optional` | Complete 2026-12-21 |
-| M4 custom exceptions, validation layer | Not started (with Phase 5) |
+| M4 custom exceptions, validation layer | In progress, started 2026-12-25 |
 | M5 CSV save/load | Not started (with Phase 6) |
 
 ## Strengths (evidence)
@@ -305,10 +307,9 @@ Not Started (see `roadmap.md`).
 - Lesson 2 (packages/classpath): 3/5 — reasoning noticeably better than Lesson 1
 
 ## Next
-1. Confirm the order with the learner: Project 1 M4 (suggested first) or Checkpoint 5.
-2. Project 1 M4, alongside or after Phase 5. Carried forward from M1: `Ledger.add` trusts `Cli` for validation, so the domain should protect its own invariants.
-3. Checkpoint 5. Give each reason its own blank in the paper (CP4 lesson).
-4. Keep re-checking: type erasure (3.6), silent bug vs run-time error, comparing output before reporting "done".
+1. Project 1 M4, steps 1-4, one at a time.
+2. Checkpoint 5. Give each reason its own blank in the paper (CP4 lesson).
+3. Keep re-checking: type erasure (3.6), silent bug vs run-time error, comparing output before reporting "done".
 
 ## History (older status notes)
 Moved here unchanged on 2026-12-20. These describe the state at the time they were written; the sections at the top are current.

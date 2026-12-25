@@ -277,6 +277,51 @@ balance -= amount;
 ### Java vs Node
 - An uncaught exception ends only **its own thread**. In a web server one failed request doesn't stop the others; an uncaught exception in Node ends the process by default.
 
+### Project 1 M4: "not found" as an exception instead of `false`
+- A `boolean` result can be ignored without any warning. An exception can't: someone must catch it, or the program stops.
+- `catch (LedgerException e)` also catches every child class, so a new exception type needs no new `catch`.
+
+```java
+ledger.delete(99);                         // boolean version: returns false, nobody checks, bug stays hidden
+
+public void delete(long id) {              // ✅ exception version
+    Expense removed = expenseMap.remove(id);          // old value, or null if the id was not there
+    if (removed == null) throw new ExpenseNotFoundException(id);
+}
+// delete 99 → Error: no expense with id 99     (caught by catch (LedgerException e))
+```
+
+### Project 1 M4: format check vs rule check
+- **Format** (can the text become the type?) belongs where text comes in: `Cli`. **Rule** (is the value allowed?) belongs in the class that stores the data: `Ledger`.
+- Then every caller is covered: `Cli` today, a CSV file in M5, a REST controller later.
+- Check first, change state after: a rejected `add` stores nothing and uses up no id.
+
+```java
+public Expense add(LocalDate date, BigDecimal amount, Category category, String description) {
+    if (amount.signum() <= 0 || amount.stripTrailingZeros().scale() > 2) {
+        throw new LedgerException("amount must be positive with at most 2 decimals: '" + amount + "'");
+    }
+    Expense expense = new Expense(nextId, date, amount, category, description);
+    expenseMap.put(nextId, expense);
+    nextId++;                              // reached only when every check passed
+    return expense;
+}
+// calling Ledger directly (no Cli):
+// ledger.add(today, -500)  before: added #1 ❌    after: LedgerException ✅
+// then ledger.add(today, 50)  before: added #3    after: added #1
+```
+
+### Statements before `super(...)` (Java 25)
+- Java 25 allows statements before `super(...)`, including setting your own fields. Older versions, such as Java 21, require `super(...)` to be the first line.
+
+```java
+public ExpenseNotFoundException(long id) {
+    this.id = id;                          // ✅ Java 25   ❌ Java 21: error: flexible constructors is not supported in -source 21
+    super("no expense with id " + id);
+}
+// super(...) first works in every version → the common style in real projects
+```
+
 ---
 
 ## Mistakes I keep making (check these first)
@@ -310,6 +355,12 @@ new OrderException("bad order id", e)   // e.getCause() → the original NumberF
 catch (IllegalStateException e) { return "500 internal error"; }
 catch (RuntimeException e)      { return "400 " + e.getMessage(); }   // ❌ any unknown bug (NPE) is shown to the user as a 400
                                                                       // ✅ name the 400s (IllegalArgumentException); the last wide catch = 500
+
+catch (RuntimeException e) { IO.println("Error: " + e.getMessage()); }   // ❌ widened just to make the output right: also shows our own bugs to the user
+catch (LedgerException e)  { IO.println("Error: " + e.getMessage()); }   // ✅ catch exactly the type we throw
+
+try { while (true) { handle(line); } } catch (LedgerException e) { ... }   // ❌ try AROUND the loop: the first error leaves the loop, program ends
+while (true) { try { handle(line); } catch (LedgerException e) { ... } }   // ✅ try INSIDE the loop: error printed, next line is read
 
 // "silent bug = run-time error"      // ❌ exception thrown → run-time error; wrong result, no exception → silent bug
 ```
