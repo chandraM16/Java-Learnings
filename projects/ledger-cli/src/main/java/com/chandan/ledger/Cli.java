@@ -198,7 +198,7 @@ public class Cli {
         try {
             return YearMonth.parse(monthStr);
         } catch (DateTimeParseException e) {
-            throw new LedgerException("invalid date '" + monthStr + "' (expected yyyy-mm)", e);
+            throw new LedgerException("invalid month '" + monthStr + "' (expected yyyy-mm)", e);
         }
     }
 

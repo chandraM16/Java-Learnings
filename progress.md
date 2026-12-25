@@ -17,11 +17,13 @@ Status scale: Not Started → Introduced → Practiced → Comfortable → Maste
 | 5 Exceptions | In progress | — |
 
 ## Current Topic
-**Project 1 M4: exceptions and validation**, started 2026-12-25 (learner chose M4 before Checkpoint 5). All Phase 5 lessons are done. Steps are in `SPEC.md` (M4); both diffs were empty at the start and must stay empty after every step.
+**Checkpoint 5 issued 2026-12-25** (`assessments/checkpoint-5.md`, 40 points; Part C file `exercies/phase5/checkpoint5/BookingDesk.java`, 10 bugs). Every answer was verified by running it; the key is not stored. Every reason has its own blank (CP4 lesson). Phase 5 closes when it passes.
+
+**Project 1 M4: exceptions and validation, COMPLETE 2026-12-25** (learner chose M4 before Checkpoint 5). All Phase 5 lessons are done. Steps are in `SPEC.md` (M4); both diffs were empty at the start and must stay empty after every step.
 - [x] Step 1: `LedgerException` + `Cli` parse methods (2026-12-25). Causes passed in all 4 places, both diffs empty, prediction for the un-updated `catch` right with the reason. One fix carried into Step 2: `addExpense`/`deleteExpense` catch `RuntimeException` instead of `LedgerException` (same too-wide catch as 5.1 Ex2 and 5.4 Ex2)
 - [x] Step 2: `ExpenseNotFoundException`, `Ledger.delete` throws (2026-12-25). Correct first try, both diffs empty, prediction right with the reason (child of `LedgerException`). Step 1's too-wide catches narrowed. Only leftover: a stale comment in `Cli.deleteExpense`
 - [x] Step 3: amount/date rules moved into `Ledger.add` (2026-12-25), closes the M1 item. Correct first try: checks before any state change, both diffs empty, `LedgerCheck` output exact. Also fixed the two Step 2 remarks unasked (stale comment, `super(...)` first). Predictions and the "why #1" line were not sent; "why #1" re-asked with Step 4
-- [ ] Step 4: one boundary handler in `run()`; unknown → `internal error` + stack trace to stderr (given 2026-12-25). Real crash found for it: `add 2026-11-05 1e2147483647 FOOD Chai` → uncaught `ArithmeticException: Underflow` from `Expense`'s `setScale(2)`. New `test-data/sample-m4.txt` / `expected-m4.txt`. **Review 1 (2026-12-25): not passed, all three diffs fail.** The `try` wraps the whole `while` loop, so the first error of any kind ends the program (4d question 1 was about exactly this and was not answered); `parseMonth` kept `parseDate`'s message. The `catch` blocks, their order, the removed local catches and the cause are right. Reported "done" without reading the diff output. 2 fixes requested. **Review 2 (2026-12-25): loop fix right, m1 empty; m2 and m4 still fail on one word** (`parseMonth` says `invalid date`, should be `invalid month`, `Cli.java:201`). Again reported "done" without running the diff command. Rest of the M4 checklist verified. "Why #1" not answered after 3 asks → put it into Checkpoint 5
+- [x] Step 4: one boundary handler in `run()`; unknown → `internal error` + stack trace to stderr (given 2026-12-25). Real crash found for it: `add 2026-11-05 1e2147483647 FOOD Chai` → uncaught `ArithmeticException: Underflow` from `Expense`'s `setScale(2)`. New `test-data/sample-m4.txt` / `expected-m4.txt`. **Review 1 (2026-12-25): not passed, all three diffs fail.** The `try` wraps the whole `while` loop, so the first error of any kind ends the program (4d question 1 was about exactly this and was not answered); `parseMonth` kept `parseDate`'s message. The `catch` blocks, their order, the removed local catches and the cause are right. Reported "done" without reading the diff output. 2 fixes requested. **Review 2 (2026-12-25): loop fix right, m1 empty; m2 and m4 still fail on one word** (`parseMonth` says `invalid date`, should be `invalid month`, `Cli.java:201`). Again reported "done" without running the diff command. Rest of the M4 checklist verified. "Why #1" not answered after 3 asks → put it into Checkpoint 5. **Passed on review 3 (2026-12-25)**: all three diffs empty, and the learner pasted the diff output themself. Leftover: unused `YearMonth yearMonth;` in `parseMonth`
 
 Watch, from the 5.4 review: pass the cause when translating; the last wide catch means "unknown", not a user error.
 
@@ -293,7 +295,7 @@ Not Started (see `roadmap.md`).
 | M1 model, REPL, add/list/delete | Complete 2026-11-11 |
 | M2 reports: months, summary, budget | Complete 2026-11-12 |
 | M3 streams, Collectors, records, `Optional` | Complete 2026-12-21 |
-| M4 custom exceptions, validation layer | In progress, started 2026-12-25 |
+| M4 custom exceptions, validation layer | Complete 2026-12-25 |
 | M5 CSV save/load | Not started (with Phase 6) |
 
 ## Strengths (evidence)
@@ -307,8 +309,8 @@ Not Started (see `roadmap.md`).
 - Lesson 2 (packages/classpath): 3/5 — reasoning noticeably better than Lesson 1
 
 ## Next
-1. Project 1 M4, steps 1-4, one at a time.
-2. Checkpoint 5. Give each reason its own blank in the paper (CP4 lesson).
+1. Grade Checkpoint 5 (issued 2026-12-25).
+2. Phase 6 (I/O), then Project 1 M5 (CSV save/load).
 3. Keep re-checking: type erasure (3.6), silent bug vs run-time error, comparing output before reporting "done".
 
 ## History (older status notes)

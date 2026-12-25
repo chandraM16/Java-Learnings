@@ -431,8 +431,6 @@ A4 arjun   9900 PAID      [pen]
 
 ## 4.4 Collectors: `groupingBy`, `partitioningBy`, `toMap`, downstream collectors
 
-> ⚠️ **4.4 exercises are still pending.** The examples below use the same mechanisms as the `OrderSummary` debug exercise — do Ex1 and Ex2 first, then read this section.
-
 - `stream.collect(Collector)` — a **collector** is a recipe for building a result container (map, list, string) from the elements. `Collectors` holds the ready-made ones.
 - Replaces the Phase 3 hand-written `computeIfAbsent` / `merge` loops. (Project 1 still requires writing those by hand once — know both.)
 - `import static java.util.stream.Collectors.*;` lets you write `groupingBy(...)` without the `Collectors.` prefix (used below).

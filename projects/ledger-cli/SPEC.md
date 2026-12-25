@@ -278,7 +278,7 @@ Same command as M3, run from the workspace root. After Step 4 also `sample-m4.tx
 
 ### Requirements checklist (graded in review)
 
-- [ ] No `throw new IllegalArgumentException` left in `Cli`.
-- [ ] Every `throw` inside a `catch` passes the original exception as the cause.
-- [ ] `new Ledger().add(...)` with a negative amount throws, without going through `Cli`, and uses up no id.
-- [ ] The wide `catch (RuntimeException e)` exists in exactly one place, as the last block, and never prints `e.getMessage()` to the user.
+- [x] No `throw new IllegalArgumentException` left in `Cli`.
+- [x] Every `throw` inside a `catch` passes the original exception as the cause.
+- [x] `new Ledger().add(...)` with a negative amount throws, without going through `Cli`, and uses up no id.
+- [x] The wide `catch (RuntimeException e)` exists in exactly one place, as the last block, and never prints `e.getMessage()` to the user.
