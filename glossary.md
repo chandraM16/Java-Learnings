@@ -251,6 +251,12 @@ Alphabetical. One or two lines each. Added as terms are introduced.
 - **`Error`** — a serious JVM problem (`OutOfMemoryError`). Not meant to be caught.
 - **Checked exception** — under `Exception` but not under `RuntimeException` (e.g. `IOException`). javac forces you to catch it or declare it.
 - **Unchecked exception** — `RuntimeException` and its subclasses (and `Error`). javac doesn't force anything.
+- **Swallowing an exception** — catching it and doing nothing useful, so the failure becomes invisible.
+- **Boundary handler** — the one place at the outer edge (controller, REPL loop) that turns exceptions into a response and logs them.
+- **Fail fast** — check inputs and state first and throw before changing anything.
+- **Custom exception** — your own class extending `RuntimeException` (unchecked) or `Exception` (checked), used when callers must tell this failure apart or need data from it.
+- **Cause** — the original exception kept inside a wrapping one: `new X(message, cause)`, read with `getCause()`, shown as `Caused by:` in the stack trace.
+- **Root cause** — the last exception in the cause chain; the real reason.
 - **`finally`** — block that runs whenever its `try` ends, exception or not. It doesn't catch anything.
 - **Multi-catch** — `catch (A | B e)`: one block for several exceptions that are not parent and child.
 - **try-with-resources** — `try (Res r = ...) { }`: Java calls `r.close()` automatically at the end of the block.

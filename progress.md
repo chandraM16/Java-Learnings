@@ -1,6 +1,6 @@
 # Learning Progress
 
-_Last updated: 2026-12-23_
+_Last updated: 2026-12-25_
 
 Status scale: Not Started → Introduced → Practiced → Comfortable → Mastered
 
@@ -17,11 +17,11 @@ Status scale: Not Started → Introduced → Practiced → Comfortable → Maste
 | 5 Exceptions | In progress | — |
 
 ## Current Topic
-**5.2 `finally`, multi-catch, try-with-resources**: lesson delivered 2026-12-23 (`exercies/phase5/lesson2/`, demo `TryDemo.java`).
-- [ ] Ex1: 6 predictions (`Ex1.md`; items 2 and 6 re-check the 5.1 gap, javac vs JVM)
-- [ ] Ex2: `StockService.java` debug (REQUIRED)
+**5.4 Exception design**: lesson delivered 2026-12-25 (`exercies/phase5/lesson4/`). Last lesson of the phase.
+- [ ] Ex1: 6 items (`Ex1.md`; 3-5 re-check the 5.3 misses: cause, implicit `super()`, close before catch)
+- [ ] Ex2: `PaymentApi.java` debug (REQUIRED)
 
-5.1 closed 2026-12-23. Open gap carried into 5.2: says "javac error" for exceptions thrown at run time (2nd time in 5.1). Proof file: `exercies/phase5/lesson1/CompileVsRun.java`.
+5.1 closed 2026-12-23, 5.2 closed 2026-12-24, 5.3 closed 2026-12-25.
 
 **M3 closed 2026-12-21.** Cleanup was done by Claude at the learner's request. `Expense` question: both `equals` predictions right; chose record because "expense is read-only", which doesn't decide it (the class is read-only too). Taught: `Expense` has an identity (`id`), so it stays a class. Re-check value vs entity when JPA starts.
 
@@ -96,7 +96,9 @@ Small open items:
 | Topic | Status | Evidence |
 |---|---|---|
 | 5.1 Exception hierarchy, checked vs unchecked | Practiced | 2026-12-21: lesson delivered, recapped 2026-12-22. Ex1 3/6: checked/unchecked rule itself solid (2, 3, 4 with reasons); missed that a bad `parseInt` argument is a run-time exception, not a javac error (1), and that javac goes by the `throws` clause, not the body (6); honest "idk" on (5). Ex2 3/3 after 3 rounds (2026-12-23). Recheck 2.5/3: NPE passes a non-matching `catch` ✅, `throws` read from the signature ✅, (1) right exception but credited to javac |
-| 5.2 `finally`, multi-catch, try-with-resources | Introduced | 2026-12-23: lesson delivered, exercises pending |
+| 5.2 `finally`, multi-catch, try-with-resources | Practiced | 2026-12-23: lesson delivered; asked for a deeper explanation of automatic `close()` (`CloseDemo.java`). Ex2 3/3 first try, but Ex1 1.5/6: writes the right code, couldn't say what javac rejects. Recheck 2026-12-24: javac/JVM + checked/unchecked 5/5; `close` line missed again |
+| 5.3 Custom exceptions, wrapping & cause chains | Practiced | 2026-12-24: lesson delivered. 2026-12-25: Ex2 3/3 first try; Ex1 3/6, `getCause()` and implicit `super()` not settled in theory though used correctly in Ex2 |
+| 5.4 Exception design | Introduced | 2026-12-25: lesson delivered, exercises pending |
 
 ### Phases 6–19
 Not Started (see `roadmap.md`).
@@ -152,6 +154,11 @@ Not Started (see `roadmap.md`).
 ## Exercises
 | Date | Exercise | Result | Notes |
 |---|---|---|---|
+| 2026-12-25 | L5.3 Ex2 OrderLookup (REQUIRED) | ✅ 3/3 first try | Unchecked parent + `super(message)`, cause passed through, specific exception thrown. Output exact. |
+| 2026-12-25 | L5.3 Ex1 predictions | ⚠️ 3/6 | (1) right with a correct reason, (2) right. (3) said `too late`, actual `null`: knew Java calls `super` by default, not that it is the no-argument one. (4) line 1 right, line 2 said `OrderException` (honestly unsure), actual `NumberFormatException`. (5) said the message, actual `null`. (6) all 5 lines present this time, but `caught` placed before `close file`. |
+| 2026-12-24 | L5.2 Recheck | ✅ 5/5 + ⚠️ (6) | (1)-(5) all right on both javac/JVM and checked/unchecked. (6) wrote `open X work end`: `close db` missing (2nd time), and `X` left as a literal instead of `db`. |
+| 2026-12-23 | L5.2 Ex2 StockService (REQUIRED) | ✅ 3/3 first try | try-with-resources, catch narrowed to the parent, `return` moved out of `finally`. Output exact, `-Xlint:all` clean. |
+| 2026-12-23 | L5.2 Ex1 predictions | ⚠️ 1.5/6 | (1)(4)(5) javac verdict right, output incomplete: missed the returned `B`, and all `open`/`close` lines. (2) said javac error for an uncaught **unchecked** exception; (6) said ok for an uncaught **checked** one: the rule applied backwards. (3) said ok for parent + child in a multi-catch, the same error fixed in Ex2. Almost no reasons written. |
 | 2026-12-23 | L5.1 Recheck (chat) | ✅ 2.5/3 | (2) and (3) right with reasons. (1) named `NumberFormatException` but wrote that javac handles it; it compiles and the JVM throws. Didn't say whether `done` / `C` print. |
 | 2026-12-23 | L5.1 Ex2 PriceImport (REQUIRED) v3 | ✅ 3/3 | Extra NPE catch removed, so the bug reaches `main`; output matches the target exactly. |
 | 2026-12-23 | L5.1 Ex2 PriceImport (REQUIRED) v2 | ⚠️ close | `catch (NumberFormatException e)` ✅. Extra `catch (NullPointerException e) { return "null price..."; }` turns a bug into a normal return value, so output is `null -> null price: ...` instead of `null price: ...`. |
@@ -296,8 +303,8 @@ Not Started (see `roadmap.md`).
 - Lesson 2 (packages/classpath): 3/5 — reasoning noticeably better than Lesson 1
 
 ## Next
-1. Finish 5.2 (Ex1 + Ex2).
-2. 5.3 custom exceptions and cause chains; then 5.4 exception design.
+1. Finish 5.4 (Ex1 + Ex2).
+2. Decide the order with the learner: Project 1 M4 or Checkpoint 5 first.
 3. Project 1 M4, alongside or after Phase 5. Carried forward from M1: `Ledger.add` trusts `Cli` for validation, so the domain should protect its own invariants.
 4. Checkpoint 5. Give each reason its own blank in the paper (CP4 lesson).
 5. Keep re-checking: type erasure (3.6), silent bug vs run-time error, comparing output before reporting "done".

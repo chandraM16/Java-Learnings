@@ -5,6 +5,7 @@ Don't run them first. For each: **javac ok/error**. If ok, what gets printed (or
 `Res` in items 4 and 5 prints `open X` in its constructor and `close X` in `close()`.
 
 **1.**
+
 ```java
 static String load() {
     try {
@@ -17,9 +18,11 @@ static String load() {
 // main:
 System.out.println(load());
 ```
-javac: ____ / output: ____, because: ____
+
+javac: OK / output: A C, because: ____
 
 **2.**
+
 ```java
 try {
     Integer.parseInt("x");
@@ -29,9 +32,11 @@ try {
 }
 System.out.println("C");
 ```
-javac: ____ / output: ____, because: ____
+
+javac: error / output: ____, because: catch nahi likha hai, JVM runtime pr handle karega 
 
 **3.**
+
 ```java
 try {
     System.out.println(Integer.parseInt("5"));
@@ -39,17 +44,21 @@ try {
     System.out.println("bad");
 }
 ```
-javac: ____ / output: ____, because: ____
+
+javac: ok / output: 5, because: ____
 
 **4.**
+
 ```java
 try (Res a = new Res("a"); Res b = new Res("b")) {
     System.out.println("work");
 }
 ```
-javac: ____ / output: ____, because: ____
+
+javac: ok  / output: work , because: ____
 
 **5.**
+
 ```java
 try (Res a = new Res("a")) {
     throw new IllegalStateException("boom");
@@ -57,9 +66,11 @@ try (Res a = new Res("a")) {
     System.out.println("caught " + e.getMessage());
 }
 ```
-javac: ____ / output: ____, because: ____
+
+javac: ok / output: caught boom, because: ____
 
 **6.** The file exists.
+
 ```java
 static String firstLine(Path path) {
     try (BufferedReader reader = Files.newBufferedReader(path)) {
@@ -67,4 +78,5 @@ static String firstLine(Path path) {
     }
 }
 ```
-javac: ____, because: ____
+
+javac: ok because: ____

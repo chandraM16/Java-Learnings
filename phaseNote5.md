@@ -129,6 +129,153 @@ try (Connection c = new Connection()) {   // ✅ always closed
 - The resource is closed **before** a `catch` or `finally` of the same `try` runs.
 - `close()` may declare a checked exception (`BufferedReader.close()` → `IOException`), so you must catch or declare that too.
 - If the body and `close()` both throw, the body's exception wins; the other one is attached to it (`e.getSuppressed()`).
+- That is the real advantage over a manual `finally`, where the `close()` exception **replaces** the original one:
+
+```java
+// query("") throws "empty query", then close() throws "close failed"   (CloseDemo.java)
+try { c.query(sql); } finally { c.close(); }             // ❌ caught: close failed   (real cause lost)
+try (Connection c = new Connection()) { c.query(sql); }  // ✅ caught: empty query, suppressed: close failed
+```
+- The resource variable lives only inside the `try` block and is implicitly `final`.
+- javac checks the type:
+
+```java
+try (String s = "x") { }   // ❌ → error: incompatible types: try-with-resources not applicable to variable type
+```
+
+---
+
+## 5.3 Custom exceptions, wrapping and cause chains
+
+### Writing one
+- A custom exception is a normal class. The parent decides the kind: `extends RuntimeException` → unchecked, `extends Exception` → checked.
+- Pass the message to `super(...)`. That is what `getMessage()` returns; without it you get `null`.
+- It can carry fields, so the caller uses data instead of parsing the message text.
+
+```java
+class OutOfStockException extends RuntimeException {
+    private final int available;
+
+    OutOfStockException(String sku, int requested, int available) {
+        super("only " + available + " of " + sku + " left, requested " + requested);
+        this.available = available;
+    }
+    int getAvailable() { return available; }
+}
+
+catch (OutOfStockException e) { System.out.println("suggest: " + e.getAvailable()); }   // → suggest: 3
+```
+
+### When to write one
+- Write one when the caller needs to tell this failure apart from others (404 vs 500), or needs data from it.
+- Otherwise use the built-in ones: `IllegalArgumentException` (bad argument), `IllegalStateException` (wrong state).
+- Checked or unchecked? In modern backend code, mostly unchecked: checked ones force `throws` onto every method in between. Spring's own exceptions are unchecked.
+
+### Wrapping (exception translation) and the cause
+- A low-level exception (`IOException`) is caught and a new one in the caller's language is thrown. Always pass the original as the second argument.
+
+```java
+catch (IOException e) {
+    throw new ConfigException("cannot load config " + path);      // ❌ e.getCause() → null, real reason lost
+    throw new ConfigException("cannot load config " + path, e);   // ✅ e.getCause() → NoSuchFileException: app.yml
+}
+```
+- In a stack trace the original appears after `Caused by:`. With several of them, the **last** one is the root cause.
+
+```java
+Exception in thread "main" ConfigException: cannot load config app.yml
+Caused by: java.nio.file.NoSuchFileException: app.yml          // ← start reading here
+```
+- Cause vs suppressed: cause = why this exception happened. Suppressed = a second failure from `close()`.
+
+---
+
+## 5.4 Exception design: when to catch, when not to
+
+### Catch only when you can do something useful
+- Three good reasons: **recover** (use a fallback), **translate** (wrap in the caller's language, with the cause), **report** (at the boundary). Otherwise let it go up.
+
+```java
+catch (SQLException e) { e.printStackTrace(); return List.of(); }        // ❌ caller thinks "no orders"
+catch (SQLException e) { throw new StorageException("cannot load orders", e); }   // ✅
+```
+
+### One boundary handler
+- The outermost layer (controller, REPL loop, `main`) turns exceptions into a response. Like Express error middleware; in Spring it is `@ControllerAdvice`.
+- Only here is a wide `catch (RuntimeException e)` fine, as the last block. Narrow blocks come first.
+- The user gets a safe message, the log gets the full exception. Unexpected message texts can contain internal details.
+
+```java
+catch (IllegalArgumentException e)     { return "400 " + e.getMessage(); }
+catch (InsufficientBalanceException e) { return "409 " + e.getMessage(); }
+catch (RuntimeException e)             { log(e); return "500 internal error"; }   // unknown: hide the details
+```
+
+- How it gets there: an exception climbs from method to method until someone catches it. So: inner methods `throw`, middle methods do nothing, the outermost one catches.
+- Think of a restaurant: the cook (inner method) reports the problem, only the waiter (`handle`) talks to the customer.
+
+```java
+static String findInDb(long id) {
+    if (id == 99) throw new UserNotFoundException(id);                  // "user 99 not found"
+    if (id == 13) throw new IllegalStateException("db 10.0.0.7 down");
+    return "Asha";
+}
+
+static String getUser(long id) { return findInDb(id).toUpperCase(); }   // no try/catch: it passes through
+
+static String handle(long id) {
+    try {
+        return "200 " + getUser(id);
+    } catch (UserNotFoundException e) {      // narrow first
+        return "404 " + e.getMessage();
+    } catch (RuntimeException e) {           // wide last; the other way round is a javac error
+        e.printStackTrace();                 // full details for the developer
+        return "500 internal error";         // safe text for the user
+    }
+}
+// handle(1)  → 200 ASHA
+// handle(99) → 404 user 99 not found
+// handle(13) → 500 internal error
+```
+
+### Never swallow
+```java
+catch (NumberFormatException e) { }   // ❌ "1x" silently becomes 0
+```
+- Returning a made-up value from a middle method is swallowing too: the boundary never sees the failure and reports success.
+
+```java
+static String getUser(long id) {
+    try {
+        return findInDb(id).toUpperCase();
+    } catch (RuntimeException e) {
+        return "unknown";             // ❌ handle(99) → 200 unknown, handle(13) → 200 unknown (db is down!)
+    }
+}
+
+catch (IllegalStateException e) {     // ✅ a catch in the middle is fine when it translates and rethrows
+    throw new StorageException("cannot load user " + id, e);
+}
+```
+- Before writing a `catch`, ask: am I solving the problem here, or only hiding it?
+
+### Log or rethrow, not both
+- Doing both prints the same failure once per layer. Rethrow with the cause; the boundary logs it once.
+
+### Fail fast: check first, change state after
+```java
+balance -= amount;                                        // ❌ state already changed when we throw
+if (balance < 0) throw new IllegalStateException("...");  //    balance 100, withdraw 120 → -20
+
+if (amount > balance) throw new IllegalStateException("...");   // ✅ nothing changed yet
+balance -= amount;
+```
+
+### Exceptions are not for normal outcomes
+- "User not found" during signup is expected → `Optional`. "Order 99 not found" when the client asked for it → exception.
+
+### Java vs Node
+- An uncaught exception ends only **its own thread**. In a web server one failed request doesn't stop the others; an uncaught exception in Node ends the process by default.
 
 ---
 
@@ -144,6 +291,21 @@ static void start() { load(); }      // ❌ "ok, load never throws": javac reads
 
 catch (NullPointerException e) { return "null price: bug"; }   // ❌ a bug turned into a normal return value: the caller thinks it worked
                                      // ✅ don't catch it here; let it reach the caller
+
+// "no catch written, so javac error"    // ❌ only true for CHECKED exceptions
+Integer.parseInt("x");                    // unchecked, no catch → ✅ compiles, crashes at run time
+Files.readString(path);                   // checked, no catch, no throws → ❌ javac error, even if the file exists
+
+try (Res r = new Res("db")) { ... }       // ❌ forgetting that close() also runs (and prints) at the closing brace
+                                          // → open db, work, close db, end
+
+RefundException(String message) { }                     // ❌ Java adds super() with NO arguments → getMessage() is null
+RefundException(String message) { super(message); }     // ✅
+
+new OrderException("bad order id")      // e.getCause() → null (not the message!)
+new OrderException("bad order id", e)   // e.getCause() → the original NumberFormatException
+
+// try-with-resources order: open → body → close → catch → finally   (close comes BEFORE catch)
 
 // "silent bug = run-time error"      // ❌ exception thrown → run-time error; wrong result, no exception → silent bug
 ```

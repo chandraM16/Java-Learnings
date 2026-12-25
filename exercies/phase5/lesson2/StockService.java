@@ -1,3 +1,4 @@
+
 import java.util.List;
 
 // Lesson 5.2 debug (REQUIRED). Run: java exercies/phase5/lesson2/StockService.java
@@ -13,6 +14,7 @@ public class StockService {
 
     // Pretend DB connection. Off-limits.
     static class Connection implements AutoCloseable {
+
         static int open = 0;
 
         Connection() {
@@ -37,10 +39,9 @@ public class StockService {
 
     // (1) Compiles, but leaks a connection when stock() throws.
     static int stockOf(String sku) {
-        Connection connection = new Connection();
-        int stock = connection.stock(sku);
-        connection.close();
-        return stock;
+        try (Connection connection = new Connection()) {
+            return connection.stock(sku);
+        }
     }
 
     // (2) Does not compile. Only a bad request is handled here; "db down" must reach main.
@@ -48,7 +49,7 @@ public class StockService {
         try {
             int left = stockOf(sku) - Integer.parseInt(quantity);
             return sku + " left: " + left;
-        } catch (IllegalArgumentException | NumberFormatException e) {
+        } catch (IllegalArgumentException e) {
             return "bad request: " + e.getMessage();
         }
     }
@@ -62,8 +63,8 @@ public class StockService {
             }
         } finally {
             System.out.println("total checked");
-            return total;
         }
+        return total;
     }
 
     // main is off-limits. Only edit the three methods above.
