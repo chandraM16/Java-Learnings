@@ -1,3 +1,4 @@
+
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -9,7 +10,9 @@ public class BookingDesk {
 
     // Parent of every error this app throws itself. getMessage() returns the given message.
     static class BookingException extends RuntimeException {
+
         BookingException(String message) {
+            super(message);
         }
 
         BookingException(String message, Throwable cause) {
@@ -19,12 +22,14 @@ public class BookingDesk {
 
     // The room does not exist.
     static class RoomNotFoundException extends BookingException {
+
         RoomNotFoundException(String room) {
             super("no room " + room);
         }
     }
 
     static class Connection implements AutoCloseable {
+
         Connection() {
             System.out.println("  open db");
         }
@@ -54,7 +59,11 @@ public class BookingDesk {
     // Returns the currency from the file. If the file can't be read: BookingException
     // "cannot read currency", which keeps the original exception.
     static String currency(String file) {
-        return readCurrency(file);
+        try {
+            return readCurrency(file);
+        } catch (IOException e) {
+            throw new BookingException("cannot read currency", e);
+        }
     }
 
     // "2" -> 2. Text that is not a number: BookingException "invalid seats 'abc'",
@@ -62,16 +71,19 @@ public class BookingDesk {
     static int parseSeats(String text) {
         try {
             return Integer.parseInt(text);
-        } catch (NumberFormatException | IllegalArgumentException e) {
-            throw new BookingException("invalid seats '" + text + "'");
+        } catch (NumberFormatException e) {
+            throw new BookingException("invalid seats '" + text + "'", e);
         }
     }
 
     // Returns the price of one seat. The connection is closed in every case.
     static int priceOf(String room) {
-        Connection connection = new Connection();
-        int price = connection.price(room);
-        connection.close();
+        int price = 0;
+        try (Connection connection = new Connection()) {
+            price = connection.price(room);
+        } catch (IllegalStateException e) {
+            throw new RuntimeException("internal error", e);
+        }
         return price;
     }
 
@@ -81,10 +93,11 @@ public class BookingDesk {
         if (free == null) {
             throw new RoomNotFoundException(room);
         }
-        freeSeats.put(room, free - seats);
+
         if (seats > free) {
             throw new BookingException("only " + free + " seats free in " + room);
         }
+        freeSeats.put(room, free - seats);
     }
 
     // Books and returns the total price. Prints the audit line in every case.
@@ -98,8 +111,9 @@ public class BookingDesk {
             total = seats * price;
         } finally {
             System.out.println("  audit " + room);
-            return total;
+
         }
+        return total;
     }
 
     // The boundary handler. Unknown room: 404 + message. Other BookingExceptions: 400 + message.
@@ -108,12 +122,13 @@ public class BookingDesk {
     static String handle(String room, String seatsText) {
         try {
             return "200 total " + book(room, seatsText);
-        } catch (BookingException e) {
-            return "400 " + e.getMessage();
         } catch (RoomNotFoundException e) {
             return "404 " + e.getMessage();
+        } catch (BookingException e) {
+            return "400 " + e.getMessage();
         } catch (RuntimeException e) {
-            return "500 " + e.getMessage();
+            e.printStackTrace();
+            return "500 internal error";
         }
     }
 
@@ -121,12 +136,12 @@ public class BookingDesk {
     // and the lines after it still count.
     static int importSeats(List<String> lines) {
         int sum = 0;
-        try {
-            for (String line : lines) {
+        for (String line : lines) {
+            try {
                 sum += parseSeats(line);
+            } catch (BookingException e) {
+                System.out.println("skipped: " + e.getMessage());
             }
-        } catch (BookingException e) {
-            System.out.println("skipped: " + e.getMessage());
         }
         return sum;
     }

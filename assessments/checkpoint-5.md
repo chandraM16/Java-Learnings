@@ -64,6 +64,10 @@ System.out.println(f());
 
 → 
 
+fin
+
+1
+
 **A2.**
 
 ```java
@@ -73,6 +77,16 @@ try (Res x = new Res("a"); Res y = new Res("b")) {
 ```
 
 → 
+
+open a
+
+open b
+
+work
+
+close b
+
+close a
 
 **A3.**
 
@@ -91,6 +105,10 @@ try {
 
 → 
 
+bad id
+
+NumberFormatException
+
 **A4.** A3 jaisa hi, par andar `throw new AppException("bad id");` hai aur bahar sirf yeh print hota hai:
 
 ```java
@@ -98,6 +116,8 @@ System.out.println(e.getCause());
 ```
 
 → 
+
+null
 
 **A5.**
 
@@ -107,6 +127,8 @@ System.out.println(e.getMessage() + " " + e.limit);
 ```
 
 → 
+
+null 5
 
 **A6.**
 
@@ -121,6 +143,14 @@ try (Res r = new Res("db")) {
 ```
 
 → 
+
+open db
+
+cloae db
+
+caught
+
+done
 
 **A7.**
 
@@ -144,6 +174,10 @@ try {
 
 → 
 
+size done
+
+NullPointerException
+
 **A8.**
 
 ```java
@@ -165,6 +199,10 @@ System.out.println(stock);
 
 → 
 
+not enogh stock
+
+-2
+
 **A9.**
 
 ```java
@@ -177,6 +215,10 @@ try (BadRes r = new BadRes()) {
 ```
 
 → 
+
+body failed
+
+1
 
 **A10.**
 
@@ -192,6 +234,12 @@ System.out.println("end");
 ```
 
 → 
+
+ok 1
+
+bad
+
+end 
 
 ---
 
@@ -212,7 +260,7 @@ System.out.println("end");
 int n = Integer.parseInt("12x");
 ```
 
-→ ___, because: ___
+→ **JVM**, because: ''12x'' ek string to woh complie ho jayega, lekin runtime pr break karega
 
 **B2.**
 
@@ -222,7 +270,7 @@ static String read() {
 }
 ```
 
-→ ___, because: ___
+→ **javac**, because: catch ay for throws missing hai jo IOException handle karte hai 
 
 **B3.** `start()` call hota hai.
 
@@ -231,7 +279,7 @@ static void load() throws IOException { System.out.println("hi"); }
 static void start() { load(); }
 ```
 
-→ ___, because: ___
+→ **javac**, because: catch ay for throws missing hai jo IOException handle karte hai 
 
 **B4.** `check(-1)` call hota hai, koi `catch` nahi.
 
@@ -241,7 +289,7 @@ static void check(int n) {
 }
 ```
 
-→ ___, because: ___
+→ JVM , because: agr check ka caller(ya fir uska caller) catch use nahi karta toh break hoga
 
 **B5.**
 
@@ -255,7 +303,7 @@ try {
 }
 ```
 
-→ ___, because: ___
+→ **silent**, because: NotFoundException AppException ka child hai, isliye AppException yeh NotFoundException pakd lega , order ulta chaiye 
 
 **B6.**
 
@@ -267,7 +315,7 @@ try {
 }
 ```
 
-→ ___, because: ___
+→ sahi, because:  hi print hoga
 
 **B7.** Chalega toh kya print hoga, woh bhi likho.
 
@@ -277,7 +325,7 @@ List<?> y = new ArrayList<Integer>();
 System.out.println(x.getClass() == y.getClass());
 ```
 
-→ ___, because: ___
+→ true, because: ___
 
 **B8.** Do numbers ka average nikalna hai.
 
@@ -287,7 +335,7 @@ static double average(int a, int b) { return (a + b) / 2; }
 System.out.println(average(1, 2));
 ```
 
-→ ___, because: ___
+→ 1.0, because: ___
 
 ---
 
@@ -345,28 +393,32 @@ Yahan apna output paste karo, aur har bug ke liye ek line: `line N: kya galat th
 
 ## Part D: Design ke faisle (8 points: jawab 1 + wajah 1)
 
-**D1.** `LedgerCheck` mein valid expense ko M4 Step 3 se pehle `#3` mila tha, baad mein `#1`.  
+**D1.** `LedgerCheck` mein valid expense ko M4 Step 3 se pehle `#3` mila tha, mein `#1`.  
 → pehle `#3` kyun: ___  
 → ab `#1` kyun: ___
 
 **D2.** Naya rule: description 100 characters se lambi nahi ho sakti. Check kahan likhoge, `Cli` ya `Ledger`?  
-→ ___, because: ___
+→ `Ledger`, because: apn ne run() methode main exception catch kiya hai, Ledger ka throw kiya gya exception directly ek hi jagh catch hoga 
 
 **D3.** Tum nayi `BudgetExceededException` banate ho aur `Ledger.add` use throw karta hai. `Cli.run()` mein kuch nahi badla.  
-→ `extends LedgerException` ho toh user ko kya dikhega: ___  
-→ `extends RuntimeException` ho toh user ko kya dikhega, aur kyun: ___
+→ `extends LedgerException` ho toh user ko kya dikhega: 'Error : <errorText>' kyu `BudgetExceededException`  
+ka parent LedgerException hai to pahila catch BudgetExceededException ko catch kr lega   
+→ `extends RuntimeException` ho toh user ko kya dikhega, aur kyun: 'Error: internal error'  kyu `BudgetExceededException`  
+ka parent RuntimeException hai to dusra catch BudgetExceededException ko catch kr lega 
 
 **D4.** Ek teammate har layer mein yeh likhta hai: `catch (SQLException e) { log(e); throw new StorageException("cannot load orders", e); }`, aur boundary handler bhi log karta hai. Theek hai ya nahi?  
-→ ___, because: ___
+→ yeh think nahi hai, kyu ki ek error ke kayi sare logs aayege 
 
 ---
 
 ## Part E: Apne shabdon mein (4 points, 2 each)
 
-**E1.** Checked aur unchecked exception mein farak kya hai? Phir batao: `LedgerException` ko humne unchecked kyun banaya? *(Hint: checked hota toh `parseDate`, `addExpense` aur `handle` ki signature mein kya likhna padta?)*
+**E1.** Checked aur unchecked exception mein farak kya hai? Phir batao: `LedgerException` ko humne unchecked kyun banaya? *(Hint: checked hota toh* `parseDate`*,* `addExpense` *aur* `handle` *ki signature mein kya likhna padta?)*
 
-Answer: 
+Answer:RuntimeException family ko belong karne wale sare exception unchecked hote hai aur jo nahi karte woh checked, Checked exception rha to javac pakd lega, aur uncheckd exception jvm handle karta hai (runtime pr).
+
+`LedgerException` ko unchecked kyu banaya yeh toh pta nahi, lekin agr usko checked banate , to har jagh parseDate, addExpense, handle ki signature mein exception handle karna padta (throws or catch)
 
 **E2.** M4 Step 4 mein tumne pehle `try` ko `while` loop ke bahar rakha tha. `delete 99` ke baad kya hota tha, aur `try` ko andar laane se kya badla?
 
-Answer: 
+Answer: delete 99 ke baad jo exception aata hai woh catch toh ho jata hai pr loop end ho jata hai, aur next item iterator nahi hota , ander lene pr catch ne exception handle toh kiya lekin loop break nahi hua, toh next item interator hua.

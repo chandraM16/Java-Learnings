@@ -9,6 +9,6 @@ Concise revision notes, split **one file per phase** so each stays focused and s
 | `phaseNote2.md` | Phase 2 — Object-Oriented Java (classes, encapsulation, equals/hashCode, static, inheritance, interfaces, composition, enums) |
 | `phaseNote3.md` | Phase 3 — Collections & Generics (framework map, `List`/`ArrayList` vs `LinkedList` + Big-O, `HashMap`/`HashSet` internals, `TreeMap`/`Comparable`/`Comparator`, `ArrayDeque`/`PriorityQueue`/CME/immutable collections, generics & type erasure, wildcards & PECS) |
 | `phaseNote4.md` | Phase 4 — Modern Java (lambdas & functional interfaces, …; grows lesson by lesson) |
-| `phaseNote5.md` | Phase 5 — Exceptions (hierarchy, checked vs unchecked, …; grows lesson by lesson) |
+| `phaseNote5.md` | Phase 5 — Exceptions (hierarchy, checked vs unchecked, `finally`/multi-catch/try-with-resources, custom exceptions & cause chains, exception design, Project 1 M4 learnings) |
 
 Add a new `phaseNoteN.md` when a new phase starts (see `roadmap.md` for phase numbers), and add its row here.

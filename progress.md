@@ -1,11 +1,11 @@
 # Learning Progress
 
-_Last updated: 2026-12-25_
+_Last updated: 2026-12-26_
 
 Status scale: Not Started → Introduced → Practiced → Comfortable → Mastered
 
 ## Current Phase
-**Phase 5 — Exceptions**, started 2026-12-21. Phases 0–4 and Project 1 M1–M3 are complete.
+**Phase 5 complete (2026-12-26).** Phases 0–5 and Project 1 M1–M4 are complete. Next: Phase 6 (I/O), not started.
 
 | Phase | Status | Checkpoint |
 |---|---|---|
@@ -14,10 +14,17 @@ Status scale: Not Started → Introduced → Practiced → Comfortable → Maste
 | 2 Object-Oriented Java | Complete by learner's decision (2026-09-29) | CP2 32/40, Part E skipped |
 | 3 Collections & Generics | Complete | CP3 33.5/40, passed 2026-11-09 |
 | 4 Modern Java | Complete | CP4 35.5/40, passed 2026-12-20 |
-| 5 Exceptions | In progress | — |
+| 5 Exceptions | Complete | CP5 33/40, passed 2026-12-26 |
 
 ## Current Topic
-**Checkpoint 5 issued 2026-12-25** (`assessments/checkpoint-5.md`, 40 points; Part C file `exercies/phase5/checkpoint5/BookingDesk.java`, 10 bugs). Every answer was verified by running it; the key is not stored. Every reason has its own blank (CP4 lesson). Phase 5 closes when it passes.
+**Checkpoint 5 PASSED 33/40 on 2026-12-26** (A 10/10, B 5/8, C 9/10, D 5/8, E 4/4; all three gates met). Issued 2026-12-25 (`assessments/checkpoint-5.md`, 40 points; Part C file `exercies/phase5/checkpoint5/BookingDesk.java`, 10 bugs). Every answer was verified by running it; the key is not stored. Every reason has its own blank (CP4 lesson).
+- **Part A: 10/10** (2026-12-25). Two typing slips (`cloae`, `enogh`), not deducted. Every 5.2/5.3 miss is now right: `close` line and its order (A2, A6), `getCause()` with and without a cause (A3, A4), missing `super(message)` gives `null` (A5), suppressed (A9).
+- **Part B: 5/8** (2026-12-26). B1–B4 full, reasons included (javac vs JVM and checked vs unchecked now solid). B5 0.5: said `silent`, but parent `catch` before child is a javac error; the reason (child caught by parent, order should be swapped) was right. B6 0: said `sahi`; catching a checked exception the body can't throw is a javac error (taught in 5.1). B7 and B8 0.25 each: printed values right (`true`, `1.0`), but no choice and no reason, so erasure and int division as a silent bug are still unproven.
+- **Part C: 9/10** (2026-12-26), gate met. Output exact on the first submission. Missed: the boundary handler still returns `"500 " + e.getMessage()` and logs nothing; the output was made right by wrapping `IllegalStateException` in `RuntimeException("internal error")` inside `priceOf`. Any other bug still leaks (`handle(null, "1")` → `500 Cannot invoke "String.equals(Object)"...`). Same family as 5.4 Ex2 and M4 Step 1: the fix targets the output, not the requirement in the comment. The line-per-bug list was not written (not deducted).
+- **Part D: 5/8** (2026-12-26). D3 and D4 full with reasons. D2 1/2: chose `Ledger` correctly, but the reason given ("one catch in `run()`") is true for `Cli` errors too; the real one is that every caller of `Ledger` is covered (CSV in M5). D1 0/2: left blank (5th time "why #1" was not answered); explained in the review, don't ask again.
+- **Part E: 4/4.** E1: named the right reason (`throws`/`catch` in every signature on the way up) without recognising that it was the reason. E2: right, about their own M4 bug.
+- The Part C handler was fixed after the review (`printStackTrace` + fixed text).
+- **Pattern: 3.5 of the 7 lost points were blanks** (D1, B7, B8), although every reason had its own blank. Separate blanks didn't fix it.
 
 **Project 1 M4: exceptions and validation, COMPLETE 2026-12-25** (learner chose M4 before Checkpoint 5). All Phase 5 lessons are done. Steps are in `SPEC.md` (M4); both diffs were empty at the start and must stay empty after every step.
 - [x] Step 1: `LedgerException` + `Cli` parse methods (2026-12-25). Causes passed in all 4 places, both diffs empty, prediction for the un-updated `catch` right with the reason. One fix carried into Step 2: `addExpense`/`deleteExpense` catch `RuntimeException` instead of `LedgerException` (same too-wide catch as 5.1 Ex2 and 5.4 Ex2)
@@ -158,6 +165,7 @@ Not Started (see `roadmap.md`).
 ## Exercises
 | Date | Exercise | Result | Notes |
 |---|---|---|---|
+| 2026-12-26 | Checkpoint 5 (L5.1–L5.4 + M4) | **PASSED 33/40** (A 10, B 5, C 9, D 5, E 4) | Predictions and debugging strong; lost points mostly blanks. Details in Current Topic. |
 | 2026-12-25 | L5.4 Ex2 PaymentApi (REQUIRED) | ✅ output exact, ⚠️ 2 design points | (2) check → charge → deduct, right on the first try. (1) translated correctly but without the cause. (3) 409/500 split done, but the last `catch (RuntimeException e)` still returns 400 + message, so an unexpected NPE reaches the user as a 400. |
 | 2026-12-25 | L5.4 Ex1 predictions + choices | ✅ 6/6 | First full score of the phase, every reason written. The 5.3 gaps are closed. |
 | 2026-12-25 | L5.3 Ex2 OrderLookup (REQUIRED) | ✅ 3/3 first try | Unchecked parent + `super(message)`, cause passed through, specific exception thrown. Output exact. |
@@ -309,9 +317,8 @@ Not Started (see `roadmap.md`).
 - Lesson 2 (packages/classpath): 3/5 — reasoning noticeably better than Lesson 1
 
 ## Next
-1. Grade Checkpoint 5 (issued 2026-12-25).
-2. Phase 6 (I/O), then Project 1 M5 (CSV save/load).
-3. Keep re-checking: type erasure (3.6), silent bug vs run-time error, comparing output before reporting "done".
+1. Phase 6 (I/O): 6.1 `Path` and `Files`, then on to Project 1 M5 (CSV save/load).
+2. Keep re-checking: type erasure (3.6; CP5 B7 had no reason), int division as a silent bug (CP5 B8), javac rejecting parent-before-child `catch` and an impossible checked `catch` (CP5 B5, B6), fixing at the root instead of at the output (CP5 C).
 
 ## History (older status notes)
 Moved here unchanged on 2026-12-20. These describe the state at the time they were written; the sections at the top are current.

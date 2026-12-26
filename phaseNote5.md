@@ -362,5 +362,13 @@ catch (LedgerException e)  { IO.println("Error: " + e.getMessage()); }   // ✅ 
 try { while (true) { handle(line); } } catch (LedgerException e) { ... }   // ❌ try AROUND the loop: the first error leaves the loop, program ends
 while (true) { try { handle(line); } catch (LedgerException e) { ... } }   // ✅ try INSIDE the loop: error printed, next line is read
 
+catch (AppException e) { } catch (NotFoundException e) { }   // ❌ "silent bug": it is a javac error → exception NotFoundException has already been caught
+try { IO.println("hi"); } catch (IOException e) { }           // ❌ "fine, prints hi": javac error → exception IOException is never thrown in body of corresponding try statement
+                                                              //    only for CHECKED ones; catch (NumberFormatException e) here compiles
+
+// handler returns "500 " + e.getMessage(), but the text must be "500 internal error":
+catch (IllegalStateException e) { throw new RuntimeException("internal error", e); }   // ❌ in priceOf: fixes one exception, every other bug still leaks its message
+catch (RuntimeException e) { e.printStackTrace(); return "500 internal error"; }       // ✅ in the boundary handler: covers every unknown bug, and logs it
+
 // "silent bug = run-time error"      // ❌ exception thrown → run-time error; wrong result, no exception → silent bug
 ```
