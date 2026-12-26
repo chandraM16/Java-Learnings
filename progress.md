@@ -5,7 +5,7 @@ _Last updated: 2026-12-26_
 Status scale: Not Started → Introduced → Practiced → Comfortable → Mastered
 
 ## Current Phase
-**Phase 5 complete (2026-12-26).** Phases 0–5 and Project 1 M1–M4 are complete. Next: Phase 6 (I/O), not started.
+**Phase 6 (I/O) started 2026-12-26.** Phases 0–5 and Project 1 M1–M4 are complete.
 
 | Phase | Status | Checkpoint |
 |---|---|---|
@@ -15,8 +15,11 @@ Status scale: Not Started → Introduced → Practiced → Comfortable → Maste
 | 3 Collections & Generics | Complete | CP3 33.5/40, passed 2026-11-09 |
 | 4 Modern Java | Complete | CP4 35.5/40, passed 2026-12-20 |
 | 5 Exceptions | Complete | CP5 33/40, passed 2026-12-26 |
+| 6 I/O | In progress (6.1) | — |
 
 ## Current Topic
+**6.1 `Path` and `Files`: Introduced 2026-12-26**, exercises pending (`exercies/phase6/lesson1/`). `FilesDemo.java` to run, `Ex1.md` predictions (7), `OrderLog.java` debug (REQUIRED, 4 methods). Checked by running: a reference fix gives the exact target output. Ex1 items 6 and 7 re-check CP5 B5, B6, B8. Watch in `OrderLog`: whether the comment above each method is followed, or only the output is made right (same pattern as CP5 C).
+
 **Checkpoint 5 PASSED 33/40 on 2026-12-26** (A 10/10, B 5/8, C 9/10, D 5/8, E 4/4; all three gates met). Issued 2026-12-25 (`assessments/checkpoint-5.md`, 40 points; Part C file `exercies/phase5/checkpoint5/BookingDesk.java`, 10 bugs). Every answer was verified by running it; the key is not stored. Every reason has its own blank (CP4 lesson).
 - **Part A: 10/10** (2026-12-25). Two typing slips (`cloae`, `enogh`), not deducted. Every 5.2/5.3 miss is now right: `close` line and its order (A2, A6), `getCause()` with and without a cause (A3, A4), missing `super(message)` gives `null` (A5), suppressed (A9).
 - **Part B: 5/8** (2026-12-26). B1–B4 full, reasons included (javac vs JVM and checked vs unchecked now solid). B5 0.5: said `silent`, but parent `catch` before child is a javac error; the reason (child caught by parent, order should be swapped) was right. B6 0: said `sahi`; catching a checked exception the body can't throw is a javac error (taught in 5.1). B7 and B8 0.25 each: printed values right (`true`, `1.0`), but no choice and no reason, so erasure and int division as a silent bug are still unproven.
@@ -111,7 +114,15 @@ Small open items:
 | 5.3 Custom exceptions, wrapping & cause chains | Practiced | 2026-12-24: lesson delivered. 2026-12-25: Ex2 3/3 first try; Ex1 3/6, `getCause()` and implicit `super()` not settled in theory though used correctly in Ex2 |
 | 5.4 Exception design | Practiced | 2026-12-25: Ex1 6/6 with reasons, including all three 5.3 re-checks (cause, implicit `super()`, close before catch). Ex2 output exact; cause dropped in (1), default catch still 400 in (3) |
 
-### Phases 6–19
+### Phase 6 — I/O
+| Topic | Status | Evidence |
+|---|---|---|
+| 6.1 `Path`, `Files` | Introduced | 2026-12-26: lesson delivered, exercises pending |
+| 6.2 Streams, Readers/Writers, buffering, charsets | Not Started | |
+| 6.3 Classpath resources, serialization concepts | Not Started | |
+| 6.4 JSON with Jackson | Not Started | |
+
+### Phases 7–19
 Not Started (see `roadmap.md`).
 
 ## Needs Review
@@ -317,7 +328,7 @@ Not Started (see `roadmap.md`).
 - Lesson 2 (packages/classpath): 3/5 — reasoning noticeably better than Lesson 1
 
 ## Next
-1. Phase 6 (I/O): 6.1 `Path` and `Files`, then on to Project 1 M5 (CSV save/load).
+1. Review 6.1 (`Ex1.md`, `OrderLog.java`), then 6.2 (streams, readers/writers, buffering, charsets). Project 1 M5 (CSV save/load) comes within Phase 6.
 2. Keep re-checking: type erasure (3.6; CP5 B7 had no reason), int division as a silent bug (CP5 B8), javac rejecting parent-before-child `catch` and an impossible checked `catch` (CP5 B5, B6), fixing at the root instead of at the output (CP5 C).
 
 ## History (older status notes)

@@ -264,3 +264,8 @@ Alphabetical. One or two lines each. Added as terms are introduced.
 - **Suppressed exception** — exception from `close()` attached to the main exception from the body (`e.getSuppressed()`).
 - **Resource leak** — something opened but never closed (connection, file); a pool eventually runs out.
 - **`throws`** — part of a method signature: lists the exceptions the method may pass to its caller. (`throw` is the action.)
+- **`Path`** — the address of a file or folder. Creating one doesn't touch the disk. (Phase 6)
+- **`Files`** — class of static methods that do the actual file work (read, write, move, delete); most can throw `IOException`.
+- **NIO.2** — the modern Java file API (`java.nio.file`, since Java 7): `Path` + `Files`. Replaces the old `java.io.File`.
+- **Working directory** — the folder `java` was started from; relative paths start here (like `process.cwd()`).
+- **`StandardOpenOption`** — how to open a file for writing: `CREATE`, `APPEND`, `TRUNCATE_EXISTING`, …
