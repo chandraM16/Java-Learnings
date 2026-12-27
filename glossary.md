@@ -269,3 +269,13 @@ Alphabetical. One or two lines each. Added as terms are introduced.
 - **NIO.2** — the modern Java file API (`java.nio.file`, since Java 7): `Path` + `Files`. Replaces the old `java.io.File`.
 - **Working directory** — the folder `java` was started from; relative paths start here (like `process.cwd()`).
 - **`StandardOpenOption`** — how to open a file for writing: `CREATE`, `APPEND`, `TRUNCATE_EXISTING`, …
+- **`InputStream` / `OutputStream`** — read / write raw bytes, chunk by chunk. Unrelated to `java.util.stream.Stream`.
+- **`Reader` / `Writer`** — read / write chars; a charset translates between bytes and chars.
+- **Charset (encoding)** — the rule that maps chars to bytes. UTF-8 is the default; ISO-8859-1 (Latin-1) is common in old systems.
+- **Buffer** — memory where data is collected so the OS is asked once per large piece, not once per byte.
+- **`flush()`** — pushes buffered data out now. `close()` does it automatically.
+- **Decorator** — wrapping an object in another of the same type to add behavior: `new BufferedOutputStream(out)`.
+- **Resource** — a read-only file shipped inside the app (`src/main/resources` → jar), read with `getResourceAsStream`.
+- **Classpath** — the folders and jars where Java looks for classes and resources.
+- **`Properties`** — a `name=value` config file loaded into a map-like object; values are always `String`.
+- **`InputStreamReader`** — turns an `InputStream` (bytes) into a `Reader` (chars) with a given charset.

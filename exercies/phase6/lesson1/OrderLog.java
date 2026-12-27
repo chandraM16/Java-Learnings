@@ -1,7 +1,11 @@
+
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.List;
+import java.util.stream.Stream;
 
 // Lesson 6.1 debug (REQUIRED). Run from the repo root: java exercies/phase6/lesson1/OrderLog.java
 // Everything compiles. Each numbered method has at least one bug: read the comment above it, not only the output.
@@ -23,13 +27,18 @@ public class OrderLog {
 
     // (1) The file orders.txt inside the given folder.
     static Path logFile(String dir) {
-        return Path.of(dir + "orders.txt");
+        Path path = Path.of(dir);
+        path = path.resolve("orders.txt");
+        return path;
     }
 
     // (2) Adds one order at the end of the file. Also works on day one, when neither folder nor file exists.
     static void append(Path file, String order) {
         try {
-            Files.writeString(file, order + "\n");
+            if (!Files.exists(file)) {
+                Files.createDirectories(file.getParent());
+            }
+            Files.writeString(file, order + "\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
         } catch (IOException e) {
             throw new StorageException("cannot write " + file, e);
         }
@@ -37,8 +46,8 @@ public class OrderLog {
 
     // (3) Runs on every request, so it must not leave the file open.
     static long countFor(Path file, String customer) {
-        try {
-            return Files.lines(file).filter(line -> line.startsWith(customer + ",")).count();
+        try (Stream<String> lines = Files.lines(file)) {
+            return lines.filter(line -> line.startsWith(customer + ",")).count();
         } catch (IOException e) {
             throw new StorageException("cannot read " + file, e);
         }
@@ -48,8 +57,10 @@ public class OrderLog {
     static List<String> readAll(Path file) {
         try {
             return Files.readAllLines(file);
-        } catch (IOException e) {
+        } catch (NoSuchFileException e) {
             return List.of();
+        } catch (IOException e) {
+            throw new StorageException("cannot read " + file, e);
         }
     }
 

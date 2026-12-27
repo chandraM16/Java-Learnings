@@ -12,8 +12,8 @@ System.out.println(p);
 System.out.println(p.resolve("a.txt"));
 ```
 
-→ line 1:  
-→ line 2:
+→ line 1: data  
+→ line 2: data/a.txt
 
 **2.**
 
@@ -24,9 +24,9 @@ System.out.println(Files.exists(p));
 System.out.println(Files.readString(p));
 ```
 
-→ line 1:  
-→ line 2:  
-→ line 3:
+→ line 1: nope.txt  
+→ line 2: false  
+→ line 3: NoSuchFileException
 
 **3.**
 
@@ -37,7 +37,7 @@ Files.writeString(p, "two\n");
 System.out.println(Files.readAllLines(p));
 ```
 
-→ output:
+→ output: two
 
 **4.**
 
@@ -47,7 +47,7 @@ Files.writeString(p, "one\n", StandardOpenOption.APPEND);
 System.out.println(Files.readAllLines(p));
 ```
 
-→ output or exception:
+→ output or exception: exception (NoSuchFileException)
 
 **5.**
 
@@ -58,8 +58,8 @@ System.out.println(Files.readString(p).length());
 System.out.println(Files.readAllLines(p).size());
 ```
 
-→ line 1:  
-→ line 2:
+→ line 1: 6  
+→ line 2: 2
 
 **6.** Does javac accept each one? Write `ok` or `reject`.
 
@@ -90,9 +90,9 @@ static String c() throws IOException {
 }
 ```
 
-→ (a) ____, because:  
-→ (b) ____, because:  
-→ (c) ____, because:
+→ (a) Reject, because: IOException Files throw karte hai, Path nahi   
+→ (b) Reject, because: IOException handle nahi kiya hai, use catch or thorws  
+→ (c) OK, because: IOException handle kiya gya hai, aur NoSuchFileException bhai handle kiya gya hai
 
 **7.** 3 of 4 lines were imported from a file.
 
@@ -103,5 +103,5 @@ double percent = imported / total * 100;
 System.out.println(percent + "%");
 ```
 
-→ output:  
-→ corrected line:
+→ output: 0%  
+→ corrected line: double percent = (double) imported / total * 100;

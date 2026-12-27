@@ -1,6 +1,6 @@
 # Learning Progress
 
-_Last updated: 2026-12-26_
+_Last updated: 2026-12-27_
 
 Status scale: Not Started → Introduced → Practiced → Comfortable → Mastered
 
@@ -15,10 +15,23 @@ Status scale: Not Started → Introduced → Practiced → Comfortable → Maste
 | 3 Collections & Generics | Complete | CP3 33.5/40, passed 2026-11-09 |
 | 4 Modern Java | Complete | CP4 35.5/40, passed 2026-12-20 |
 | 5 Exceptions | Complete | CP5 33/40, passed 2026-12-26 |
-| 6 I/O | In progress (6.1) | — |
+| 6 I/O | In progress (6.1, 6.2 done) | — |
 
 ## Current Topic
-**6.1 `Path` and `Files`: Introduced 2026-12-26**, exercises pending (`exercies/phase6/lesson1/`). `FilesDemo.java` to run, `Ex1.md` predictions (7), `OrderLog.java` debug (REQUIRED, 4 methods). Checked by running: a reference fix gives the exact target output. Ex1 items 6 and 7 re-check CP5 B5, B6, B8. Watch in `OrderLog`: whether the comment above each method is followed, or only the output is made right (same pattern as CP5 C).
+**6.3 part 1, classpath resources: Introduced 2026-12-27** (learner chose 6.3 before M5). Small Maven project `exercies/phase6/lesson3/`: `ResourceDemo` to run, `AppConfig` debug pending (REQUIRED, 2 methods; checked with a reference fix). Part 2 (serialization concepts) comes after it.
+
+**6.0 I/O from zero, added 2026-12-26**: after the 6.2 lesson the learner said they know nothing about files or I/O and asked for a start from the basics, in detail. Added `exercies/phase6/lesson0/Basics.java` and a 6.0 section in the notes (memory vs disk, bytes, open/read/close, position, byte vs char). **Check questions 3/3 (2026-12-27)**, including the reason for the second `readLine()` (the position moved forward). Now re-teaching 6.2 one piece at a time, each with one method of `BankExport.java`: buffer → (1), line loop → (2), byte chunks → (3), charset → (4), then `Ex1.md`.
+- [x] (1) `writeRows` (2026-12-27): correct first try with try-with-resources. The one-line question (why `rows: 0` before the fix) was not answered; explained in the review.
+- [x] (2) `total` (2026-12-27, closed on review 2 with try-with-resources): loop right, `total: 400`; the reader is not closed although the comment and the task both pointed to a requirement that the output doesn't show (same miss as 6.1 `countFor`, in the method right below their own correct `writeRows`). Which rows made 110 was not answered. Close fix folded into step (3). Rule given: `Files.new...` or `Files.lines` → write it inside `try ( )` from the start.
+- [x] (3) `copy` (2026-12-27): **passed on review 2**, all 6 sizes in `CopyCheck` ok, own variable name (`bytesRead`). Review 1 not passed: Buffer size changed to 2500, the exact size of the test file, and `out.write(buffer, 0, buffer.length)`; output matches, bug unchanged (the count from `read` is never stored). Clearest case yet of fixing the output instead of the cause (CP5 C). The 3072 question was not answered. Added `CopyCheck.java`, which tests 6 sizes. For future debug exercises: test with several inputs, so a fix fitted to one value fails visibly.
+- [x] (4) charset (2026-12-27): correct first try. `BankExport` output exact, `CopyCheck` 6/6.
+- [x] `Ex1.md` (2026-12-27): 1, 2, 3, 5 right; 4 has 2 of 3 lines (third `read` at the end: said `1`, is `-1`); 6 right with reasons; 7 right with the right reason (type is gone after compiling), which closes the erasure item from CP5 B7. The fix named for 7 (wildcard) is not it: different method names. No blanks.
+
+**6.2 Streams, Readers/Writers, buffering, charsets: Practiced 2026-12-27**, closed (`exercies/phase6/lesson2/`): `StreamsDemo.java`, `Ex1.md` (7 items; item 7 re-checks erasure, CP5 B7), `BankExport.java` debug (REQUIRED, 4 methods). Checked by running a reference fix.
+
+**6.1 `Path` and `Files`: Practiced 2026-12-26**, closed (`exercies/phase6/lesson1/`). `FilesDemo.java` to run, `Ex1.md` predictions (7), `OrderLog.java` debug (REQUIRED, 4 methods). Checked by running: a reference fix gives the exact target output. Ex1 items 6 and 7 re-check CP5 B5, B6, B8. Watch in `OrderLog`: whether the comment above each method is followed, or only the output is made right (same pattern as CP5 C).
+- **Ex1 (2026-12-26): items 1–5 right; 6 is 2/3; 7 right idea.** 6(a) and (b) right with the correct reasons (closes CP5 B6). 6(c) wrong: said `ok, both are handled`; parent `catch` before child is a javac error (2nd miss, CP5 B5). Item 7: int division spotted and the cast is right (closes CP5 B8), printed value is `0.0%`, not `0%`. All `because` blanks filled. Code for items 5 and 6(a) is also in the demo project's `Main.java`, so those may have been run first.
+- **Ex2 `OrderLog` (2026-12-26): output exact, 3 of 4 methods right.** (1), (2), (4) correct, including child-before-parent `catch` in (4). (3) unchanged: `Files.lines` is never closed, although the comment says so and the task said not to stop at the output. Measured: 1000 calls leave 1000 files open. **Closed on review 2 (2026-12-26):** `countFor` uses try-with-resources; the swapped `catch` blocks were tried and the exact javac error pasted (`exception NoSuchFileException has already been caught`).
 
 **Checkpoint 5 PASSED 33/40 on 2026-12-26** (A 10/10, B 5/8, C 9/10, D 5/8, E 4/4; all three gates met). Issued 2026-12-25 (`assessments/checkpoint-5.md`, 40 points; Part C file `exercies/phase5/checkpoint5/BookingDesk.java`, 10 bugs). Every answer was verified by running it; the key is not stored. Every reason has its own blank (CP4 lesson).
 - **Part A: 10/10** (2026-12-25). Two typing slips (`cloae`, `enogh`), not deducted. Every 5.2/5.3 miss is now right: `close` line and its order (A2, A6), `getCause()` with and without a cause (A3, A4), missing `super(message)` gives `null` (A5), suppressed (A9).
@@ -117,9 +130,9 @@ Small open items:
 ### Phase 6 — I/O
 | Topic | Status | Evidence |
 |---|---|---|
-| 6.1 `Path`, `Files` | Introduced | 2026-12-26: lesson delivered, exercises pending |
-| 6.2 Streams, Readers/Writers, buffering, charsets | Not Started | |
-| 6.3 Classpath resources, serialization concepts | Not Started | |
+| 6.1 `Path`, `Files` | Practiced | 2026-12-26: Ex1 5/5 on the new topic; Ex2 3 of 4 methods right first try, `Files.lines` leak fixed after review |
+| 6.2 Streams, Readers/Writers, buffering, charsets | Practiced | 2026-12-26: lesson delivered, too much at once; restarted from the basics (6.0). 2026-12-27: all 4 `BankExport` methods right ((2) and (3) after one review each), Ex1 6 of 7 items fully right |
+| 6.3 Classpath resources, serialization concepts | Introduced | 2026-12-27: part 1 (resources) delivered, `AppConfig` pending; part 2 (serialization) not started |
 | 6.4 JSON with Jackson | Not Started | |
 
 ### Phases 7–19
@@ -328,8 +341,8 @@ Not Started (see `roadmap.md`).
 - Lesson 2 (packages/classpath): 3/5 — reasoning noticeably better than Lesson 1
 
 ## Next
-1. Review 6.1 (`Ex1.md`, `OrderLog.java`), then 6.2 (streams, readers/writers, buffering, charsets). Project 1 M5 (CSV save/load) comes within Phase 6.
-2. Keep re-checking: type erasure (3.6; CP5 B7 had no reason), int division as a silent bug (CP5 B8), javac rejecting parent-before-child `catch` and an impossible checked `catch` (CP5 B5, B6), fixing at the root instead of at the output (CP5 C).
+1. Review `AppConfig` (6.3 part 1), then 6.3 part 2 (serialization concepts), then Project 1 M5 (CSV save/load) and 6.4 (Jackson).
+2. Keep re-checking: javac rejecting parent-before-child `catch` (CP5 B5, missed again in 6.1 Ex1), fixing at the root instead of at the output (CP5 C).
 
 ## History (older status notes)
 Moved here unchanged on 2026-12-20. These describe the state at the time they were written; the sections at the top are current.

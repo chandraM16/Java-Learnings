@@ -57,5 +57,8 @@ public class FilesDemo {
         Files.write(temp, List.of("asha,250", "ravi,90", "meena,10"));   // List in, one line each
         Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
         System.out.println(Files.readAllLines(file) + ", temp still there? " + Files.exists(temp));
+
+        System.out.println(Files.readString(Path.of("nope.txt")));
+
     }
 }
